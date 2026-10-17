@@ -1,16 +1,3 @@
-// Place this file at: lib/models/memory_model.dart
-//
-// Change from before:
-//  - Added `faceEmbedding` (List<double>?), the 192-d MobileFaceNet
-//    vector generated from `photoPath` when a caregiver adds/edits a
-//    memory. Nullable because older memories (or ones added without a
-//    detectable face) won't have one — those are simply skipped during
-//    matching in FaceRecognitionService.findBestMatch.
-//
-// After editing this file, re-run:
-//   dart run build_runner build --delete-conflicting-outputs
-// to regenerate memory_model.g.dart with the new HiveField(8).
-
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 part 'memory_model.g.dart';

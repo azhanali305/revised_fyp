@@ -1,14 +1,9 @@
-// Place this file at: lib/screens/patient/routine_alarm_screen.dart
-//
-// Shown when a routine task's scheduled time arrives. On Android this
-// opens automatically (full-screen intent) even if the app was closed.
-// On iOS it opens after the patient/caregiver taps the notification.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/routine_notification_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 
 const _categoryStyles = {
@@ -20,14 +15,37 @@ const _categoryStyles = {
   'Other': (Icons.task_alt_rounded, AppColors.textSecondary, AppColors.divider),
 };
 
+// 'Medication' / 'Meal' / etc. are the canonical (English) values stored on
+// RoutineTaskModel.category — lookup keys, not display text.
+String _categoryLabel(AppLocalizations l10n, String category) {
+  switch (category) {
+    case 'Medication':
+      return l10n.medication;
+    case 'Meal':
+      return l10n.meal;
+    case 'Hygiene':
+      return l10n.hygiene;
+    case 'Exercise':
+      return l10n.exercise;
+    case 'Appointment':
+      return l10n.appointment;
+    case 'Other':
+      return l10n.other;
+    default:
+      return category;
+  }
+}
+
 class RoutineAlarmScreen extends StatelessWidget {
   final RoutineTaskModel task;
   const RoutineAlarmScreen({super.key, required this.task});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final style = _categoryStyles[task.category] ??
         (Icons.task_alt_rounded, AppColors.textSecondary, AppColors.divider);
+    final categoryLabel = _categoryLabel(l10n, task.category);
 
     return PopScope(
       canPop: false,
@@ -48,9 +66,12 @@ class RoutineAlarmScreen extends StatelessWidget {
                   child: Icon(style.$1, size: 56, color: style.$2),
                 ),
                 const SizedBox(height: 28),
+                // Caregiver-entered task title — not translated.
                 Text(
                   task.title,
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -59,7 +80,7 @@ class RoutineAlarmScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${task.category} · ${task.formattedTime}',
+                  '$categoryLabel · ${task.formattedTime}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 18,
@@ -67,12 +88,14 @@ class RoutineAlarmScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 48),
-                Row(
+                IntrinsicHeight(
+                  child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                           side: BorderSide(color: style.$2),
                         ),
                         onPressed: () async {
@@ -82,8 +105,12 @@ class RoutineAlarmScreen extends StatelessWidget {
                           );
                           if (context.mounted) Navigator.of(context).pop();
                         },
-                        child: Text('Snooze 5 min',
-                            style: TextStyle(color: style.$2)),
+                        child: Text(
+                          l10n.snoozeMin,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: TextStyle(color: style.$2),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -91,7 +118,7 @@ class RoutineAlarmScreen extends StatelessWidget {
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: style.$2,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                         ),
                         onPressed: () async {
                           await PatientDataService.setRoutineTaskDone(
@@ -100,13 +127,17 @@ class RoutineAlarmScreen extends StatelessWidget {
                             SystemNavigator.pop();
                             }
                         },
-                        child: const Text('Done',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold)),
+                        child: Text(
+                          l10n.done,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ],
+                  ),
                 ),
               ],
             ),

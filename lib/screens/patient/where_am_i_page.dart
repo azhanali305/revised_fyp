@@ -1,13 +1,3 @@
-// Place this file at: lib/screens/patient/where_am_i_page.dart
-// (replacing your current version)
-//
-// Back on flutter_map (OSM, no API key) instead of google_maps_flutter.
-// Logic is otherwise unchanged: reads active patientId, loads safe
-// zones, starts SafeZoneLocationService (live UI status) + the
-// persistent background service (real alerting, survives app close),
-// and shows an "Always permission" warning banner if only "While Using"
-// was granted.
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -19,6 +9,7 @@ import '../../models/safe_zone_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/safe_zone_location_service.dart';
 import '../../services/safe_zone_background_service.dart';
+import '../../l10n/app_localizations.dart';
 
 class WhereAmIPage extends StatefulWidget {
   const WhereAmIPage({super.key});
@@ -35,7 +26,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
   bool _permissionDenied = false;
   bool _alwaysGranted = true; // assume true until checked, to avoid a flash
   bool _noProfile = false;
-  String? _error;
+  bool _hasError = false;
   bool _loading = true;
   final MapController _mapController = MapController();
 
@@ -67,10 +58,6 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
         return;
       }
 
-      // Isolated on purpose: if the background service fails to start
-      // for any reason (native platform exception, plugin issue, etc.),
-      // that alone shouldn't crash this screen — foreground tracking
-      // below still works fine while the app is open.
       try {
         await startSafeZoneBackgroundService();
       } catch (e, st) {
@@ -100,9 +87,6 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
         );
       });
 
-      // In case no position update has arrived yet (e.g. slow GPS fix),
-      // stop showing the spinner once permission + zones are confirmed
-      // rather than blocking indefinitely on the first fix.
       if (mounted && _loading) {
         setState(() => _loading = false);
       }
@@ -111,8 +95,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'Something went wrong setting up location tracking. '
-              'Please try reopening this page.';
+          _hasError = true;
         });
       }
     }
@@ -121,28 +104,33 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
   @override
   void dispose() {
     _sub?.cancel();
-    // Tracking intentionally keeps running via the background service
-    // even after this screen closes — see safe_zone_background_service.dart.
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Where Am I'),
+      appBar: SimpleTopBar(title: l10n.whereAmI),
       body: SafeArea(
         top: false,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
-                ? _buildMessage(context, _error!, icon: Icons.error_outline_rounded)
+            : _hasError
+                ? _buildMessage(
+                    context,
+                    l10n.somethingWentWrongSettingUpLocation,
+                    icon: Icons.error_outline_rounded,
+                  )
                 : _noProfile
-                ? _buildMessage(context, 'No patient profile found on this device.')
-                : _permissionDenied
+                ? _buildMessage(
+                    context,
+                    l10n.noPatientProfileFoundDevice,
+                  )
+                    : _permissionDenied
                     ? _buildMessage(
                         context,
-                        'Location access is needed for this feature to work. '
-                        'Please enable it in your phone\'s Settings.',
+                        l10n.locationAccessNeededFeatureWorkPlease,
                         icon: Icons.location_off_rounded,
                       )
                     : _buildContent(context),
@@ -159,13 +147,19 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
         children: [
           Icon(icon, size: 48, color: AppColors.caregiver),
           const SizedBox(height: 16),
-          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            maxLines: 4,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
         ],
       ),
     );
   }
 
   Widget _buildContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final position = _latest?.position;
     final currentZone = _latest?.currentZone;
     final center = position != null
@@ -182,6 +176,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
           if (!_alwaysGranted) ...[
             AppListCard(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const IconBadge(
                     icon: Icons.warning_amber_rounded,
@@ -194,13 +189,14 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Location access is limited to "While Using the App."',
+                          l10n.locationAccessLimitedWhileUsingApp,
+                          maxLines: 2,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 6),
                         Text(
-                          'Alerts won\'t work while the app is closed or the '
-                          'screen is off. Tap below to allow it all the time.',
+                          l10n.alertsWontWorkWhileAppClosed,
+                          maxLines: 3,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -213,7 +209,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
             OutlinedButton.icon(
               onPressed: () => Geolocator.openAppSettings(),
               icon: const Icon(Icons.settings_rounded),
-              label: const Text('Open Location Settings'),
+              label: Text(l10n.openLocationSettings, maxLines: 2),
             ),
             const SizedBox(height: 20),
           ],
@@ -265,14 +261,21 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
           const SizedBox(height: 24),
 
           Text(
-            currentZone != null ? 'You are safe at:' : 'You are currently at:',
+            currentZone != null ? l10n.safe : l10n.currentlyAt,
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 6),
-          Text(
-            currentZone?.name ?? 'Outside your safe zones',
-            style: Theme.of(context).textTheme.headlineLarge,
-          ),
+
+          currentZone != null
+              ? Text(currentZone.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineLarge)
+              : Text(
+                  l10n.outsideSafeZones,
+                  maxLines: 2,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
 
           const SizedBox(height: 24),
           AppListCard(
@@ -287,9 +290,13 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('It is currently', style: Theme.of(context).textTheme.bodyMedium),
+                      Text(l10n.currently, style: const TextStyle(fontSize: 14)),
                       const SizedBox(height: 2),
-                      Text(_formattedNow(), style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        _formattedNow(l10n),
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ],
                   ),
                 ),
@@ -298,37 +305,44 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
           ),
           const SizedBox(height: 28),
 
-          BigPrimaryButton(
-            label: 'Call Caregiver',
-            icon: Icons.phone_rounded,
-            color: AppColors.caregiver,
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (_) => AlertDialog(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  title: const Text('Calling…'),
-                  content: const Text('This is a UI placeholder — no call is actually placed.'),
-                  actions: [
-                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
-                  ],
-                ),
-              );
-            },
-          ),
+          // BigPrimaryButton(
+          //   label: l10n.callCaregiver,
+          //   icon: Icons.phone_rounded,
+          //   color: AppColors.caregiver,
+          //   onTap: () {
+          //     showDialog(
+          //       context: context,
+          //       builder: (_) => AlertDialog(
+          //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          //         title: Text(l10n.calling,
+          //             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          //         content: Text(
+          //           l10n.uiPlaceholderNoCallActuallyPlaced,
+          //           maxLines: 2,
+          //         ),
+          //         actions: [
+          //           TextButton(
+          //               onPressed: () => Navigator.pop(context),
+          //               child: Text(l10n.close)),
+          //         ],
+          //       ),
+          //     );
+          //   },
+          // ),
         ],
       ),
     );
   }
 
-  String _formattedNow() {
+  String _formattedNow(AppLocalizations l10n) {
     final now = DateTime.now();
-    const days = [
-      'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
+    final weekdays = [
+      l10n.monday, l10n.tuesday, l10n.wednesday, l10n.thursday,
+      l10n.friday, l10n.saturday, l10n.sunday,
     ];
     final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
-    final period = now.hour >= 12 ? 'PM' : 'AM';
+    final period = now.hour >= 12 ? l10n.pm : l10n.am;
     final minute = now.minute.toString().padLeft(2, '0');
-    return '$hour12:$minute $period · ${days[now.weekday - 1]}';
+    return '$hour12:$minute $period · ${weekdays[now.weekday - 1]}';
   }
 }

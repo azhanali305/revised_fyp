@@ -1,21 +1,3 @@
-// Place this file at: lib/screens/patient/patient_dashboard.dart
-// (replacing your existing patient_dashboard.dart)
-//
-// Changes from your current version:
-//  - Reminder banner is now dynamic — pulls the patient's actual routine
-//    tasks (PatientDataService.getRoutineTasks) and shows the real next
-//    upcoming one, instead of the hardcoded "Take afternoon medicine —
-//    2:30 PM". Shows a "No reminders" state when there's nothing
-//    upcoming.
-//  - Pull-to-refresh (RefreshIndicator) added, and returning from any
-//    tile's page now refreshes the dashboard, so a routine task added/
-//    completed elsewhere shows up here without restarting the app.
-//  - The 6 BigActionTile blocks are generated from one small config list
-//    instead of being repeated near-identically.
-//  - Your greeting logic (4-tier: morning/afternoon/evening/night) and
-//    the commented-out back button are both kept exactly as you have
-//    them.
-
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +6,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../models/routine_task_model.dart';
 import '../../models/patient_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../l10n/app_localizations.dart';
 import '../sign_in_screen.dart';
 import 'patient_memory_page.dart';
 import 'patient_calming_page.dart';
@@ -33,20 +16,13 @@ import 'face_scan_page.dart';
 
 class _Tile {
   final IconData icon;
-  final String label;
+  final String Function(AppLocalizations) label;
   final Color color;
   final Color background;
   final Widget Function() page;
   const _Tile(this.icon, this.label, this.color, this.background, this.page);
 }
 
-const _weekdays = [
-  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
-];
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
-];
 const _categoryIcons = {
   'Medication': Icons.medication_rounded,
   'Meal': Icons.restaurant_rounded,
@@ -63,8 +39,8 @@ class PatientDashboard extends StatefulWidget {
 }
 
 class _PatientDashboardState extends State<PatientDashboard> with WidgetsBindingObserver {
-  String _patientName = 'there';
-  String _caregiverName = 'your caregiver';
+  String? _patientName;
+  String? _caregiverName;
   List<RoutineTaskModel> _routineTasks = [];
 
   int _tapCount = 0;
@@ -72,11 +48,11 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
   Timer? _dashboardTimer;
 
   final _tiles = [
-    _Tile(Icons.photo_album_rounded, 'My Memories', AppColors.primary, AppColors.primaryLight, () => const PatientMemoryPage()),
-    _Tile(Icons.self_improvement_rounded, 'Calm Down', AppColors.success, AppColors.successLight, () => const PatientCalmingPage()),
-    _Tile(Icons.checklist_rounded, 'My Routine', AppColors.accent, AppColors.accentLight, () => const PatientRoutinePage()),
-    _Tile(Icons.location_on_rounded, 'Where Am I', AppColors.caregiver, AppColors.caregiverLight, () => const WhereAmIPage()),
-    _Tile(Icons.face_retouching_natural_rounded, 'Who Is This?', AppColors.danger, AppColors.dangerLight, () => const FaceScanPage()),
+    _Tile(Icons.photo_album_rounded, (l) => l.myMemories, AppColors.primary, AppColors.primaryLight, () => const PatientMemoryPage()),
+    _Tile(Icons.self_improvement_rounded, (l) => l.calmDown, AppColors.success, AppColors.successLight, () => const PatientCalmingPage()),
+    _Tile(Icons.checklist_rounded, (l) => l.myRoutine, AppColors.accent, AppColors.accentLight, () => const PatientRoutinePage()),
+    _Tile(Icons.location_on_rounded, (l) => l.whereAmI, AppColors.caregiver, AppColors.caregiverLight, () => const WhereAmIPage()),
+    _Tile(Icons.face_retouching_natural_rounded, (l) => l.who, AppColors.danger, AppColors.dangerLight, () => const FaceScanPage()),
   ];
 
   @override
@@ -101,9 +77,6 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Covers any path back to this screen that isn't already handled by
-    // _navigateAndRefresh/_openCaregiverSignIn (e.g. the app being
-    // backgrounded and resumed).
     if (state == AppLifecycleState.resumed) {
       _refreshDashboard();
     }
@@ -124,13 +97,6 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     }
     if (mounted) setState(() {});
 
-    // Refresh the patient's own profile from Firestore too. The local
-    // cache above is only ever populated by an explicit
-    // savePatientProfile() call somewhere — if this device never ran
-    // that (e.g. it only ever received the active patientId, not the
-    // full profile), the name would otherwise be stuck on the "there"
-    // fallback forever, even though routines/memories/etc. work fine
-    // (those are written directly to local Hive when added).
     try {
       final patientDoc = await FirebaseFirestore.instance
           .collection('patients')
@@ -142,22 +108,17 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
         if (fetchedName != null && fetchedName.isNotEmpty && mounted) {
           setState(() => _patientName = fetchedName);
         }
-        // Cache it locally so next launch has it offline too, and so
-        // profile?.caregiverId below reflects the fresh data.
+
         try {
           profile = PatientModel.fromMap(data);
           await PatientDataService.savePatientProfile(profile!);
         } catch (_) {
-          // Firestore doc didn't cleanly map to PatientModel (e.g. a
-          // missing/renamed field) — skip caching, keep the fetched name.
+
         }
       }
     } catch (_) {
-      // Offline / no network — local cache (or the "there" fallback) stands.
     }
 
-    // Caregiver's name needs the network — best-effort, and its failure
-    // shouldn't affect the rest of an otherwise-usable offline dashboard.
     if (profile?.caregiverId.isNotEmpty == true) {
       try {
         final doc = await FirebaseFirestore.instance
@@ -169,7 +130,6 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
           setState(() => _caregiverName = name);
         }
       } catch (_) {
-        // Keep the fallback caregiver name; dashboard stays usable offline.
       }
     }
   }
@@ -181,33 +141,33 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     await _refreshDashboard();
   }
 
-  String _greeting(int hour) {
+  String _greeting(AppLocalizations l10n, int hour) {
     if (hour >= 5 && hour < 12) {
-      return 'Good morning';
+      return l10n.goodMorning;
     }
-
     if (hour >= 12 && hour < 17) {
-      return 'Good afternoon';
+      return l10n.goodAfternoon;
     }
-
     if (hour >= 17 && hour < 21) {
-      return 'Good evening';
+      return l10n.goodEvening;
     }
-
-    return 'Good night';
+    return l10n.goodNight;
   }
 
-  String _formattedDate(DateTime date) {
-    final weekday = _weekdays[date.weekday - 1];
-    final month = _months[date.month - 1];
+  String _formattedDate(AppLocalizations l10n, DateTime date) {
+    final weekdays = [
+      l10n.monday, l10n.tuesday, l10n.wednesday, l10n.thursday,
+      l10n.friday, l10n.saturday, l10n.sunday,
+    ];
+    final months = [
+      l10n.january, l10n.february, l10n.march, l10n.april, l10n.may, l10n.june,
+      l10n.july, l10n.august, l10n.september, l10n.october, l10n.november, l10n.december,
+    ];
+    final weekday = weekdays[date.weekday - 1];
+    final month = months[date.month - 1];
     return '$weekday, ${date.day} $month';
   }
 
-  // ---------------- Next reminder ----------------
-
-  /// Next time [task] fires from [now], or null if it has none left
-  /// (a non-repeating task whose time already passed has no next
-  /// occurrence at all).
   DateTime? _nextOccurrence(RoutineTaskModel task, DateTime now) {
     var dt = DateTime(now.year, now.month, now.day, task.hour, task.minute);
     if (!dt.isAfter(now)) {
@@ -234,13 +194,21 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     return (bestTask != null && bestTime != null) ? (bestTask, bestTime) : null;
   }
 
-  String _reminderTimeText(DateTime time, DateTime now) {
+  String _reminderTimeText(DateTime time, DateTime now, {required bool urdu}) {
     final isTomorrow = time.year != now.year || time.month != now.month || time.day != now.day;
     final formatted = TimeOfDay.fromDateTime(time).format(context);
+    if (urdu) {
+      return '${isTomorrow ? "کل" : "آج"} $formatted بجے';
+    }
     return '${isTomorrow ? "Tomorrow" : "Today"} at $formatted';
   }
 
-  Widget _reminderCard({required IconData icon, required String label, required String title, String? subtitle}) {
+  Widget _reminderCard({
+    required IconData icon,
+    required String label,
+    required String title,
+    String? subtitle,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -261,9 +229,13 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.primaryDark, fontWeight: FontWeight.w600)),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 14, color: AppColors.primaryDark, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 3),
                 Text(title,
                     maxLines: 1,
@@ -271,9 +243,13 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 3),
-                  Text(subtitle,
-                      style: const TextStyle(
-                          fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                  ),
                 ],
               ],
             ),
@@ -283,42 +259,25 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     );
   }
 
-  Widget _buildReminderBanner() {
+  Widget _buildReminderBanner(AppLocalizations l10n, bool isUrdu) {
     final next = _findNextReminder();
     if (next == null) {
       return _reminderCard(
         icon: Icons.notifications_none_rounded,
-        label: 'No reminders',
-        title: 'You have no upcoming tasks.',
+        label: l10n.noReminders,
+        title: l10n.haveNoUpcomingTasks,
       );
     }
 
     final (task, time) = next;
     return _reminderCard(
       icon: _categoryIcons[task.category] ?? Icons.task_alt_rounded,
-      label: 'Next reminder',
+      label: l10n.nextReminder,
       title: task.title,
-      subtitle: _reminderTimeText(time, DateTime.now()),
+      subtitle: _reminderTimeText(time, DateTime.now(), urdu: isUrdu),
     );
   }
 
-  void _callCaregiver() {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20)),
-        title: Text('Calling $_caregiverName…'),
-        content: const Text('This is a UI placeholder — no call is actually placed.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _handleTripleTapCandidate() async {
     _tapCount++;
@@ -327,11 +286,6 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
 
     if (_tapCount == 3) {
       _tapCount = 0;
-      // Same push-then-refresh pattern as the other tiles: whatever the
-      // caregiver does after this (add a routine task, switch patients,
-      // etc.), by the time control returns here — however many screens
-      // deep — the dashboard reloads instead of showing stale data from
-      // before the trip.
       await Navigator.push(context, MaterialPageRoute(builder: (_) => const SignInScreen()));
       await _refreshDashboard();
     }
@@ -339,7 +293,12 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isUrdu = Localizations.localeOf(context).languageCode == 'ur';
     final now = DateTime.now();
+    final patientName = _patientName ?? l10n.there;
+    // _caregiverName is fetched for other screens/features; not shown here
+    // directly, kept for parity with the original fields.
 
     return GestureDetector(
       onTap: _handleTripleTapCandidate,
@@ -354,15 +313,6 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Row(
-                  //   children: [
-                  //     IconButton(
-                  //       icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                  //       onPressed: () => Navigator.of(context).maybePop(),
-                  //     ),
-                  //     const Spacer(),
-                  //   ],
-                  // ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
@@ -378,26 +328,33 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${_greeting(now.hour)}, $_patientName',
-                                style: Theme.of(context).textTheme.titleLarge),
-                            const SizedBox(height: 4),
-                            Text(_formattedDate(now),
-                                style: Theme.of(context).textTheme.bodyMedium),
-                          ],
+                        child: Text(
+                          '${_greeting(l10n, now.hour)}${isUrdu ? "،" : ","} $patientName',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _formattedDate(l10n, now),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 24),
 
-                  _buildReminderBanner(),
+                  _buildReminderBanner(l10n, isUrdu),
 
                   const SizedBox(height: 28),
-                  Text('What would you like to do?',
-                      style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    l10n.whatWouldLikeDo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 16),
 
                   GridView.count(
@@ -411,18 +368,11 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
                       for (final t in _tiles)
                         BigActionTile(
                           icon: t.icon,
-                          label: t.label,
+                          label: t.label(l10n),
                           color: t.color,
                           background: t.background,
                           onTap: () => _navigateAndRefresh(t.page()),
                         ),
-                      BigActionTile(
-                        icon: Icons.phone_rounded,
-                        label: 'Call Caregiver',
-                        color: AppColors.primaryDark,
-                        background: AppColors.primaryLight,
-                        onTap: _callCaregiver,
-                      ),
                     ],
                   ),
                 ],

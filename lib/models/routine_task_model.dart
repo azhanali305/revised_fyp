@@ -1,9 +1,3 @@
-// Place this file at: lib/models/routine_task_model.dart
-//
-// After adding this file, run:
-//   dart run build_runner build --delete-conflicting-outputs
-// This generates routine_task_model.g.dart (RoutineTaskModelAdapter) next to it.
-
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 part 'routine_task_model.g.dart';

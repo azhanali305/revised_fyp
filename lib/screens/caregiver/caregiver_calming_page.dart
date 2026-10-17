@@ -1,18 +1,10 @@
-// Place this file at: lib/screens/caregiver/caregiver_calming_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - The hardcoded `items` list is replaced with real ones loaded from
-//    Hive (via PatientDataService), which auto-seeds the 4 bundled
-//    presets (Deep Breathing, Ocean Waves, Piano Melody, Rainfall) the
-//    first time it's opened for a patient.
-//  - Delete removes the item from Hive, not just from memory.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/calming_item_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'caregiver_add_calming_page.dart';
 
 const _typeStyles = {
@@ -20,6 +12,21 @@ const _typeStyles = {
   'Sound': (Icons.waves_rounded, AppColors.primary, AppColors.primaryLight),
   'Breathing Exercise': (Icons.air_rounded, AppColors.success, AppColors.successLight),
 };
+
+// 'Music' / 'Sound' / 'Breathing Exercise' are the canonical (English)
+// values stored on CalmingItemModel.type — lookup keys, not display text.
+String _typeLabel(AppLocalizations l10n, String type) {
+  switch (type) {
+    case 'Music':
+      return l10n.music;
+    case 'Sound':
+      return l10n.sound;
+    case 'Breathing Exercise':
+      return l10n.breathingExercise;
+    default:
+      return type;
+  }
+}
 
 class CaregiverCalmingPage extends StatefulWidget {
   const CaregiverCalmingPage({super.key});
@@ -66,13 +73,14 @@ class _CaregiverCalmingPageState extends State<CaregiverCalmingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Calming Page'),
+      appBar: SimpleTopBar(title: l10n.calmingPage),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addItem,
         backgroundColor: AppColors.success,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Item'),
+        label: Text(l10n.addItem),
       ),
       body: SafeArea(
         top: false,
@@ -103,7 +111,7 @@ class _CaregiverCalmingPageState extends State<CaregiverCalmingPage> {
                                   color: style.$3,
                                   borderRadius: BorderRadius.circular(AppRadius.chip),
                                 ),
-                                child: Text(item.type,
+                                child: Text(_typeLabel(l10n, item.type),
                                     style: TextStyle(
                                         fontSize: 12, fontWeight: FontWeight.w700, color: style.$2)),
                               ),

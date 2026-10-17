@@ -1,9 +1,3 @@
-// Place this file at: lib/models/calming_item_model.dart
-//
-// After adding this file, run:
-//   dart run build_runner build --delete-conflicting-outputs
-// This generates calming_item_model.g.dart (CalmingItemModelAdapter) next to it.
-
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 part 'calming_item_model.g.dart';
@@ -17,7 +11,7 @@ class CalmingItemModel {
   @HiveField(2)
   final String title;
   @HiveField(3)
-  final String type; // 'Music' | 'Sound' | 'Breathing Exercise'
+  final String type;
   @HiveField(4)
   final String? audioPath;
   @HiveField(5)

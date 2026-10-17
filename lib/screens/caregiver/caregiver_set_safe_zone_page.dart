@@ -1,18 +1,13 @@
-// Place this file at: lib/screens/caregiver/caregiver_set_safe_zone_page.dart
-//
-// Back on flutter_map (OSM, no API key) instead of google_maps_flutter.
-// Search an address, tap the map to drop the pin, drag a slider for
-// radius, name it, save.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as ll;
 import 'package:geocoding/geocoding.dart';
-import '../../button.dart';
+// import '../../button.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/safe_zone_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../l10n/app_localizations.dart';
 
 class CaregiverSetSafeZonePage extends StatefulWidget {
   final String patientId;
@@ -46,13 +41,13 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
       _radius = existing.radiusMeters;
       _nameController.text = existing.name;
     } else {
-      // Fallback center before the caregiver searches/taps a location.
       _center = const ll.LatLng(31.5204, 74.3587);
     }
   }
 
   Future<void> _searchAddress(String query) async {
     if (query.trim().isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
     try {
       final results = await locationFromAddress(query);
       if (results.isNotEmpty) {
@@ -61,20 +56,21 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
         _mapController.move(_center, 16);
       } else if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Address not found')));
+            .showSnackBar(SnackBar(content: Text(l10n.addressFound)));
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Could not search that address')));
+            .showSnackBar(SnackBar(content: Text(l10n.couldSearchThatAddress)));
       }
     }
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context)!;
     if (_nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Please name this safe zone')));
+          .showSnackBar(SnackBar(content: Text(l10n.pleaseNameSafeZone)));
       return;
     }
     setState(() => _saving = true);
@@ -104,9 +100,11 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: SimpleTopBar(
-          title: widget.existingZone == null ? 'Set Safe Zone' : 'Edit Safe Zone'),
+        title: widget.existingZone == null ? l10n.setSafeZone : l10n.editSafeZone,
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -116,7 +114,7 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search an address…',
+                  hintText: l10n.searchAddress,
                   suffixIcon: const Icon(Icons.search_rounded),
                   filled: true,
                   border: OutlineInputBorder(
@@ -136,8 +134,6 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                 children: [
                   TileLayer(
                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    // Required by OSM's tile usage policy — set this to
-                    // your actual applicationId from android/app/build.gradle.
                     userAgentPackageName: 'com.example.fyp_revised',
                   ),
                   CircleLayer(circles: [
@@ -170,15 +166,17 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                   TextField(
                     controller: _nameController,
                     decoration: InputDecoration(
-                      hintText: 'Zone name (e.g. Home)',
+                      hintText: l10n.zoneNameEGHome,
                       filled: true,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.card)),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text('Radius: ${_radius.round()} m',
-                      style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    l10n.radiusMetersLabel(_radius.round().toString()),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   Slider(
                     value: _radius,
                     min: 50,
@@ -189,7 +187,7 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                   ),
                   const SizedBox(height: 8),
                   BigPrimaryButton(
-                    label: _saving ? 'Saving…' : 'Save Safe Zone',
+                    label: _saving ? l10n.saving : l10n.saveSafeZone,
                     icon: Icons.check_rounded,
                     color: AppColors.caregiver,
                     onTap: _saving ? () {} : _save,

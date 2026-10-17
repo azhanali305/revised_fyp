@@ -1,5 +1,3 @@
-// Place this file at: lib/screens/caregiver/caregiver_registration_page.dart
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +5,7 @@ import 'package:fyp_revised/firebase_files/auth_service.dart';
 import 'package:fyp_revised/models/caregiver_model.dart';
 import 'package:fyp_revised/screens/caregiver/caregiver_dashboard.dart';
 import 'package:fyp_revised/screens/sign_in_screen.dart';
+import 'package:fyp_revised/l10n/app_localizations.dart';
 
 class CaregiverRegistrationPage extends StatefulWidget {
  const CaregiverRegistrationPage({super.key});
@@ -113,10 +112,7 @@ class _CaregiverRegistrationPageState
 
       if (!mounted) return;
 
-      // 3. Automatically signed in by createUserWithEmailAndPassword —
-      // navigate to the Caregiver Dashboard (patients are now added from
-      // there, via "My Patients", rather than chained straight into
-      // registration).
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -125,8 +121,9 @@ class _CaregiverRegistrationPageState
       );
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Registration failed: $e")),
+          SnackBar(content: Text(l10n.registrationFailed(e.toString()))),
         );
       }
     } finally {
@@ -136,9 +133,13 @@ class _CaregiverRegistrationPageState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Caregiver Registration"),
+        title: Text(
+          l10n.caregiverRegistration,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -151,21 +152,19 @@ class _CaregiverRegistrationPageState
                 TextFormField(
                   controller: _nameController,
                   inputFormatters: [
-                    // Letters and spaces only — blocks digits/symbols as
-                    // they're typed, not just at submit time.
                     FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: "Full Name",
-                    prefixIcon: Icon(Icons.person),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.fullName),
+                    prefixIcon: const Icon(Icons.person),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Enter your name";
+                      return l10n.enterName;
                     }
                     if (!RegExp(r'^[a-zA-Z ]+$').hasMatch(value)) {
-                      return "Name can only contain letters";
+                      return l10n.nameOnlyContainLetters;
                     }
                     return null;
                   },
@@ -176,13 +175,13 @@ class _CaregiverRegistrationPageState
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: "Email",
-                    prefixIcon: Icon(Icons.email),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.email),
+                    prefixIcon: const Icon(Icons.email),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) =>
-                      value!.isEmpty ? "Enter email" : null,
+                      value!.isEmpty ? l10n.enterEmail : null,
                 ),
 
                 const SizedBox(height: 16),
@@ -194,17 +193,17 @@ class _CaregiverRegistrationPageState
                     // Digits and a leading '+' only.
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: "Phone Number",
-                    prefixIcon: Icon(Icons.phone),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.phoneNumber),
+                    prefixIcon: const Icon(Icons.phone),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return "Enter phone number";
+                      return l10n.enterPhoneNumber;
                     }
                     if (!RegExp(r'^\+?[0-9]+$').hasMatch(value)) {
-                      return "Phone can only contain numbers and a leading +";
+                      return l10n.phoneOnlyContainNumbersLeading;
                     }
                     return null;
                   },
@@ -216,18 +215,18 @@ class _CaregiverRegistrationPageState
                   controller: _dobController,
                   readOnly: true,
                   onTap: _selectDate,
-                  decoration: const InputDecoration(
-                    labelText: "Date of Birth",
-                    prefixIcon: Icon(Icons.calendar_today),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.dateBirth),
+                    prefixIcon: const Icon(Icons.calendar_today),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (_selectedDate == null) {
-                      return "Select Date of Birth";
+                      return l10n.selectDateBirth;
                     }
 
                     if (!_is18OrOlder(_selectedDate!)) {
-                      return "Caregiver must be at least 18 years old";
+                      return l10n.caregiverMustLeastYearsOld;
                     }
 
                     return null;
@@ -240,7 +239,7 @@ class _CaregiverRegistrationPageState
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    labelText: "Password",
+                    label: Text(l10n.password),
                     prefixIcon: const Icon(Icons.lock),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -258,7 +257,7 @@ class _CaregiverRegistrationPageState
                   ),
                   validator: (value) {
                     if (value!.length < 6) {
-                      return "Password must be at least 6 characters";
+                      return l10n.passwordMustLeastCharacters;
                     }
                     return null;
                   },
@@ -270,7 +269,7 @@ class _CaregiverRegistrationPageState
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
                   decoration: InputDecoration(
-                    labelText: "Confirm Password",
+                    label: Text(l10n.confirmPassword),
                     prefixIcon: const Icon(Icons.lock_outline),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -289,7 +288,7 @@ class _CaregiverRegistrationPageState
                   ),
                   validator: (value) {
                     if (value != _passwordController.text) {
-                      return "Passwords do not match";
+                      return l10n.passwordsDoMatch;
                     }
                     return null;
                   },
@@ -299,7 +298,7 @@ class _CaregiverRegistrationPageState
 
                 SizedBox(
                   width: double.infinity,
-                  height: 55,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _handleRegister,
                     child: _isSubmitting
@@ -311,9 +310,10 @@ class _CaregiverRegistrationPageState
                               color: Colors.white,
                             ),
                           )
-                        : const Text(
-                            "Register",
-                            style: TextStyle(fontSize: 18),
+                        : Text(
+                            l10n.register,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 18),
                           ),
                   ),
                 ),
@@ -327,7 +327,11 @@ class _CaregiverRegistrationPageState
                             context,
                             MaterialPageRoute(builder: (_) => const SignInScreen()),
                           ),
-                  child: const Text("Already have an account? Sign In"),
+                  child: Text(
+                    l10n.alreadyHaveAccountSign,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                  ),
                 ),
               ],
             ),

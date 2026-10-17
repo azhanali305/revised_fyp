@@ -1,19 +1,10 @@
-// Place this file at: lib/screens/caregiver/caregiver_memory_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - The hardcoded `memories` list is replaced with real ones loaded from
-//    Hive (via PatientDataService) for the caregiver's patient.
-//  - Delete now removes the item from Hive, not just from memory.
-//  - Since real memories don't carry a caregiver-picked icon/color, list
-//    rows cycle through the same palette your dummy data used, purely for
-//    visual variety — nothing is persisted for it.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'caregiver_add_memory_page.dart';
 
 const _palette = [
@@ -63,22 +54,27 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
   Future<void> _deleteMemory(int index) async {
     if (_patientId == null) return;
     final memory = memories[index];
+    final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete Memory?'),
-        content: Text('Are you sure you want to delete "${memory.name}"? '
-            'This cannot be undone.'),
+        title: Text(l10n.deleteMemory,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        content: Text(
+          l10n.sureWantDeleteCannotUndone(memory.name),
+          maxLines: 3,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.danger)),
+            child: Text(l10n.delete,
+                style: const TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -92,13 +88,14 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Memory Page'),
+      appBar: SimpleTopBar(title: l10n.memoryPage),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addMemory,
         backgroundColor: AppColors.primary,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Memory'),
+        label: Text(l10n.addMemory),
       ),
       body: SafeArea(
         top: false,
@@ -106,10 +103,14 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
             ? const Center(child: CircularProgressIndicator())
             : memories.isEmpty
                 ? Center(
-                    child: Text(
-                      'No memories added yet.\nTap "Add Memory" to get started.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        l10n.noMemoriesAddedYetTapAddMemory,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
                     ),
                   )
                 : ListView.separated(
@@ -133,11 +134,19 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(m.name, style: Theme.of(context).textTheme.titleMedium),
+                                  // Caregiver's own free-text entry — not translated.
+                                  Text(m.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.titleMedium),
                                   const SizedBox(height: 4),
-                                  Text(m.relation, style: Theme.of(context).textTheme.bodyMedium),
+                                  Text(m.relation,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.bodyMedium),
                                   const SizedBox(height: 6),
                                   Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Icon(
                                         m.voiceNotePath != null
@@ -147,12 +156,14 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
                                         color: AppColors.textSecondary,
                                       ),
                                       const SizedBox(width: 4),
-                                      Text(
-                                        m.voiceNotePath != null
-                                            ? 'Voice note added'
-                                            : 'No voice note',
-                                        style: const TextStyle(
-                                            fontSize: 13, color: AppColors.textSecondary),
+                                      Flexible(
+                                        child: Text(
+                                          m.voiceNotePath != null
+                                              ? l10n.voiceNoteAdded
+                                              : l10n.noVoiceNote,
+                                          style: const TextStyle(
+                                              fontSize: 13, color: AppColors.textSecondary),
+                                        ),
                                       ),
                                     ],
                                   ),

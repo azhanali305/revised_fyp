@@ -1,10 +1,3 @@
-// Place this file at: lib/services/safe_zone_notification_service.dart
-//
-// Fires immediate local notifications when the patient enters/leaves a
-// safe zone. Mirrors RoutineNotificationService's setup style, but uses
-// .show() instead of .zonedSchedule() since these are triggered by a
-// live location event, not a clock time — no timezone setup needed.
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../models/safe_zone_model.dart';
 

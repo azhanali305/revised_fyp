@@ -1,23 +1,3 @@
-// Place this file at: lib/screens/caregiver/caregiver_dashboard.dart
-// (replacing your existing caregiver_dashboard.dart)
-//
-// UI/layout is untouched except for one addition: a 5th "My Patients"
-// tile in the Manage grid, since the updated flow needs a way to reach
-// the new Patient List screen (view all / add / edit / delete / select
-// active patient) — there was nowhere to put that link otherwise.
-//
-// Logic changes:
-//  - Loads the caregiver's ACTIVE patient (via PatientLookupService,
-//    which reads this device's local activePatientId first and only
-//    falls back to Firestore if none is set yet) instead of always
-//    grabbing "the first patient found".
-//  - Handles having no active patient yet (new caregiver, no patients
-//    added) — greeting/stats show a neutral empty state and "Patient
-//    Profile" explains there's nothing to show yet, instead of crashing
-//    or showing stale data.
-//  - Quick stats, Patient Profile dialog, and Manage tiles all now key
-//    off the active patient.
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +6,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../firebase_files/auth_service.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'caregiver_memory_page.dart';
 import 'caregiver_calming_page.dart';
 import 'caregiver_routine_page.dart';
@@ -111,9 +92,10 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
   }
 
   void _showPatientProfile() {
+    final l10n = AppLocalizations.of(context)!;
     if (_patientData == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No active patient yet — add one from "My Patients".')),
+        SnackBar(content: Text(l10n.addPatientFirstFromMyPatients)),
       );
       return;
     }
@@ -124,34 +106,55 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(patient['fullName'] as String? ?? 'Patient'),
+        title: Text(patient['fullName'] as String? ?? l10n.patient),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Relationship: ${patient['relationshipWithCaregiver'] ?? '-'}'),
-            Text('Gender: ${patient['gender'] ?? '-'}'),
-            Text('Preferred language: ${patient['preferredLanguage'] ?? '-'}'),
-            Text(
-              'Emergency contact: ${patient['emergencyContactName'] ?? '-'} '
-              '(${patient['emergencyContactPhone'] ?? '-'})',
+            _profileRow(context, l10n.relationship, '${patient['relationshipWithCaregiver'] ?? '-'}'),
+            const SizedBox(height: 6),
+            _profileRow(context, l10n.gender, '${patient['gender'] ?? '-'}'),
+            const SizedBox(height: 6),
+            _profileRow(context, l10n.preferredLanguageLabel, '${patient['preferredLanguage'] ?? '-'}'),
+            const SizedBox(height: 6),
+            _profileRow(
+              context,
+              l10n.emergencyContact,
+              '${patient['emergencyContactName'] ?? '-'} '
+                  '(${patient['emergencyContactPhone'] ?? '-'})',
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(l10n.close),
           ),
         ],
       ),
     );
   }
 
+  Widget _profileRow(BuildContext context, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 130,
+          child: Text(label,
+              maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(value)),
+      ],
+    );
+  }
+
   Future<void> _openManagePage(Widget page) async {
     if (_patientId == null) {
+      final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add a patient first from "My Patients".')),
+        SnackBar(content: Text(l10n.addPatientFirstFromMyPatients)),
       );
       return;
     }
@@ -160,20 +163,26 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
   }
 
   Future<void> _confirmSignOut() async {
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Sign Out?'),
-        content: const Text('Are you sure you want to sign out?'),
+        title: Text(l10n.signOut,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        content: Text(
+          l10n.sureWantSignOut,
+          maxLines: 2,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign Out', style: TextStyle(color: AppColors.danger)),
+            child: Text(l10n.signOutButton,
+                style: const TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -198,12 +207,13 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final greetingName = _loading
         ? '…'
-        : (_caregiverName?.isNotEmpty == true ? _caregiverName! : 'there');
+        : (_caregiverName?.isNotEmpty == true ? _caregiverName! : l10n.there);
     final patientName = _loading
         ? '…'
-        : (_patientData?['fullName'] as String? ?? 'no patient yet');
+        : (_patientData?['fullName'] as String? ?? l10n.noPatientYet);
 
     return Scaffold(
       body: SafeArea(
@@ -221,7 +231,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.logout_rounded),
-                    tooltip: 'Sign out',
+                    tooltip: l10n.signOutMenuItem,
                     onPressed: _confirmSignOut,
                   ),
                 ],
@@ -243,11 +253,14 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Hello, $greetingName',
+                        Text(l10n.hello(greetingName),
                             style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 4),
-                        Text('Caring for $patientName',
-                            style: Theme.of(context).textTheme.bodyMedium),
+                        Text(
+                          l10n.caringFor(patientName),
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                       ],
                     ),
                   ),
@@ -258,22 +271,55 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
               // Quick stats
               Row(
                 children: [
-                  Expanded(child: _StatCard(label: 'Memories', value: '$_memoriesCount', icon: Icons.photo_album_rounded, color: AppColors.primary, background: AppColors.primaryLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: l10n.memories,
+                      value: '$_memoriesCount',
+                      icon: Icons.photo_album_rounded,
+                      color: AppColors.primary,
+                      background: AppColors.primaryLight,
+                    ),
+                  ),
                   const SizedBox(width: 14),
-                  Expanded(child: _StatCard(label: "Today's Tasks", value: '$_tasksCount', icon: Icons.checklist_rounded, color: AppColors.accent, background: AppColors.accentLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: l10n.todaysTasks,
+                      value: '$_tasksCount',
+                      icon: Icons.checklist_rounded,
+                      color: AppColors.accent,
+                      background: AppColors.accentLight,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(child: _StatCard(label: 'Calming Items', value: '$_calmingCount', icon: Icons.self_improvement_rounded, color: AppColors.success, background: AppColors.successLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: l10n.calmingItems,
+                      value: '$_calmingCount',
+                      icon: Icons.self_improvement_rounded,
+                      color: AppColors.success,
+                      background: AppColors.successLight,
+                    ),
+                  ),
                   const SizedBox(width: 14),
-                  Expanded(child: _StatCard(label: 'Completed Today', value: '$_tasksDoneCount/$_tasksCount', icon: Icons.emoji_events_rounded, color: AppColors.caregiver, background: AppColors.caregiverLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: l10n.completedToday,
+                      value: '$_tasksDoneCount/$_tasksCount',
+                      icon: Icons.emoji_events_rounded,
+                      color: AppColors.caregiver,
+                      background: AppColors.caregiverLight,
+                    ),
+                  ),
                 ],
               ),
 
               const SizedBox(height: 28),
-              Text('Manage', style: Theme.of(context).textTheme.titleLarge),
+              Text(l10n.manage,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
 
               GridView.count(
@@ -282,11 +328,11 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 16,
-                childAspectRatio: 1.05,
+                childAspectRatio: 0.95,
                 children: [
                   BigActionTile(
                     icon: Icons.people_alt_rounded,
-                    label: 'My Patients',
+                    label: l10n.myPatients,
                     color: AppColors.caregiver,
                     background: AppColors.caregiverLight,
                     onTap: () async {
@@ -297,35 +343,35 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   ),
                   BigActionTile(
                     icon: Icons.photo_album_rounded,
-                    label: 'Memory Page',
+                    label: l10n.memoryPage,
                     color: AppColors.primary,
                     background: AppColors.primaryLight,
                     onTap: () => _openManagePage(const CaregiverMemoryPage()),
                   ),
                   BigActionTile(
                     icon: Icons.self_improvement_rounded,
-                    label: 'Calming Page',
+                    label: l10n.calmingPage,
                     color: AppColors.success,
                     background: AppColors.successLight,
                     onTap: () => _openManagePage(const CaregiverCalmingPage()),
                   ),
                   BigActionTile(
                     icon: Icons.checklist_rounded,
-                    label: 'Routine Page',
+                    label: l10n.routinePage,
                     color: AppColors.accent,
                     background: AppColors.accentLight,
                     onTap: () => _openManagePage(const CaregiverRoutinePage()),
                   ),
                   BigActionTile(
                     icon: Icons.person_rounded,
-                    label: 'Patient Profile',
+                    label: l10n.patientProfile,
                     color: AppColors.caregiver,
                     background: AppColors.caregiverLight,
                     onTap: _showPatientProfile,
                   ),
                   BigActionTile(
                     icon: Icons.shield_rounded,
-                    label: 'Safe Zone',
+                    label: l10n.safeZone,
                     color: AppColors.danger,
                     background: AppColors.dangerLight,
                     onTap: () => _openManagePage(const CaregiverSafeZonePage()),
@@ -369,9 +415,12 @@ class _StatCard extends StatelessWidget {
         children: [
           IconBadge(icon: icon, color: color, background: background, size: 44),
           const SizedBox(height: 12),
-          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          Text(value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           const SizedBox(height: 2),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          Text(label, maxLines: 2, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
     );

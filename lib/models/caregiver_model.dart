@@ -1,8 +1,3 @@
-/// Place this file at: lib/models/caregiver_model.dart
-///
-/// Represents the caregiver profile that is saved to Firestore after
-/// Firebase Authentication sign-up (per the flow diagram:
-/// "Firebase Authentication" -> "Store Caregiver (Firestore)").
 class CaregiverModel {
   final String uid;
   final String name;

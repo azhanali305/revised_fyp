@@ -1,14 +1,3 @@
-// Place this file at: lib/screens/caregiver/caregiver_routine_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - The hardcoded `tasks` list is replaced with real ones loaded from
-//    Hive (via PatientDataService) for the caregiver's patient.
-//  - Delete removes the task from Hive, not just from memory, and cancels
-//    its pending notification via RoutineNotificationService.
-//  - Category -> icon/color mapping now comes from a shared lookup table
-//    (matching the categories defined in CaregiverAddRoutinePage) instead
-//    of being baked into hardcoded dummy tasks.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
@@ -16,6 +5,7 @@ import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../services/routine_notification_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'caregiver_add_routine_page.dart';
 
 const _categoryStyles = {
@@ -26,6 +16,28 @@ const _categoryStyles = {
   'Appointment': (Icons.event_rounded, AppColors.caregiver, AppColors.caregiverLight),
   'Other': (Icons.task_alt_rounded, AppColors.textSecondary, AppColors.divider),
 };
+
+// 'Medication' / 'Meal' / 'Hygiene' / 'Exercise' / 'Appointment' / 'Other'
+// are the canonical (English) values stored on RoutineTaskModel.category —
+// lookup keys, not display text.
+String _categoryLabel(AppLocalizations l10n, String category) {
+  switch (category) {
+    case 'Medication':
+      return l10n.medication;
+    case 'Meal':
+      return l10n.meal;
+    case 'Hygiene':
+      return l10n.hygiene;
+    case 'Exercise':
+      return l10n.exercise;
+    case 'Appointment':
+      return l10n.appointment;
+    case 'Other':
+      return l10n.other;
+    default:
+      return category;
+  }
+}
 
 class CaregiverRoutinePage extends StatefulWidget {
   const CaregiverRoutinePage({super.key});
@@ -73,13 +85,14 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Routine Page'),
+      appBar: SimpleTopBar(title: l10n.routinePage),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addTask,
         backgroundColor: AppColors.accent,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Task'),
+        label: Text(l10n.addTask),
       ),
       body: SafeArea(
         top: false,
@@ -102,12 +115,18 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(t.title, style: Theme.of(context).textTheme.titleMedium),
+                              Text(t.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium),
                               const SizedBox(height: 4),
-                              Text('${t.formattedTime} · ${t.category}',
+                              Text('${t.formattedTime} · ${_categoryLabel(l10n, t.category)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context).textTheme.bodyMedium),
                               const SizedBox(height: 6),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     t.notifyEnabled
@@ -117,9 +136,11 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
                                     color: t.notifyEnabled ? AppColors.success : AppColors.textSecondary,
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    t.notifyEnabled ? 'Notification on' : 'Notification off',
-                                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                  Flexible(
+                                    child: Text(
+                                      t.notifyEnabled ? l10n.notificationOn : l10n.notificationOff,
+                                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                    ),
                                   ),
                                 ],
                               ),

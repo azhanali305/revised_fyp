@@ -6,8 +6,17 @@
 //  - Wires notification taps / full-screen-intent launches to open
 //    RoutineAlarmScreen with the correct task, both while the app is
 //    already running and on a cold start.
+//  - Loads the saved language preference (defaults to English) and makes
+//    it available app-wide via LangPreferenceScope.
+//  - Wires up flutter_localizations / intl (AppLocalizations, generated
+//    from lib/l10n/app_en.arb + app_ur.arb via `flutter gen-l10n`) and
+//    drives MaterialApp's `locale` from the same LangPreference that
+//    Patient Registration sets. Also flips text direction to RTL and
+//    switches to the Urdu font whenever Urdu is active — this replaces
+//    what BilingualLine/EnglishText/UrduText used to do per-widget.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:fyp_revised/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -24,6 +33,9 @@ import 'package:fyp_revised/services/safe_zone_background_service.dart';
 import 'package:fyp_revised/services/face_recognition_service.dart';
 import 'package:fyp_revised/screens/patient/routine_alarm_screen.dart';
 import 'firebase_options.dart';
+import 'core/lang_text_scale.dart';
+import 'core/lang_preference_repository.dart';
+import 'l10n/app_localizations.dart';
 
 RoutineTaskModel? _findTask(String patientId, String taskId) {
   final tasks = PatientDataService.getRoutineTasks(patientId);
@@ -37,6 +49,8 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
+
+  final initialLang = await LangPreferenceRepository.loadInitial();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,);
   await Hive.initFlutter();
@@ -82,7 +96,12 @@ void main() async{
     launchTask = _findTask(patientId, taskId);
   }
 
-  runApp(MemoryCareApp(launchTask: launchTask));
+  runApp(
+    LangPreferenceScope(
+      notifier: LangPreference(initialLang),
+      child: MemoryCareApp(launchTask: launchTask),
+    ),
+  );
 }
 
 class MemoryCareApp extends StatelessWidget {
@@ -91,14 +110,48 @@ class MemoryCareApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      title: 'Memory Care',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      home: launchTask != null
-          ? RoutineAlarmScreen(task: launchTask!)
-          : const SplashScreen(),
+    final langPreference = LangPreferenceScope.of(context);
+
+    // Rebuilds MaterialApp (and therefore its locale + text direction +
+    // font) whenever setLang() is called — e.g. from Patient Registration.
+    return AnimatedBuilder(
+      animation: langPreference,
+      builder: (context, _) {
+        final isUrdu = langPreference.lang == AppLang.ur;
+        final locale = Locale(isUrdu ? 'ur' : 'en');
+
+        return MaterialApp(
+          navigatorKey: navigatorKey,
+          title: 'Memory Care',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          locale: locale,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [
+            Locale('en'),
+            Locale('ur'),
+          ],
+          builder: (context, child) {
+            return Directionality(
+              textDirection: isUrdu ? TextDirection.rtl : TextDirection.ltr,
+              child: DefaultTextStyle.merge(
+                style: isUrdu
+                    ? const TextStyle(fontFamily: 'NotoNastaliqUrdu')
+                    : null,
+                child: child!,
+              ),
+            );
+          },
+          home: launchTask != null
+              ? RoutineAlarmScreen(task: launchTask!)
+              : const SplashScreen(),
+        );
+      },
     );
   }
 }

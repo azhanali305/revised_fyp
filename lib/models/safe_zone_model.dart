@@ -1,19 +1,3 @@
-// Place this file at: lib/models/safe_zone_model.dart
-//
-// Same dual-purpose pattern as patient_model.dart:
-//  - Hive TypeAdapter for local caching (so the patient's app can show
-//    "You are at Home" and run geofence checks even briefly offline).
-//  - toMap()/fromMap() for Firestore sync.
-//
-// typeId is 10 to stay well clear of the existing 0-3 range used by
-// PatientModel / MemoryModel / CalmingItemModel / RoutineTaskModel.
-// If typeId 10 happens to collide with something else in your project,
-// change it here AND nowhere else (Hive just needs it unique + stable).
-//
-// After adding this file, run:
-//   dart run build_runner build --delete-conflicting-outputs
-// This generates safe_zone_model.g.dart (SafeZoneModelAdapter) next to it.
-
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 part 'safe_zone_model.g.dart';
@@ -25,7 +9,7 @@ class SafeZoneModel {
   @HiveField(1)
   final String patientId;
   @HiveField(2)
-  final String name; // "Home", "Grandma's House"
+  final String name; // "Home"
   @HiveField(3)
   final double latitude;
   @HiveField(4)

@@ -1,23 +1,11 @@
-// Place this file at: lib/screens/patient/patient_registration_page.dart
-//
-// Dual-purpose per the updated flow: Add Patient AND Edit Patient, both
-// launched from the caregiver's Patient List screen.
-//  - Add mode (existingPatient == null): creates a new Firestore doc +
-//    local profile cache, and sets it as this device's active patient.
-//  - Edit mode (existingPatient != null): form pre-filled, updates the
-//    same Firestore doc + local profile cache, keeps the original
-//    patientId/createdAt.
-// Either way it pops back to the Patient List with `true` on success.
-//
-// Input restrictions (mirrors caregiver_registration_page.dart): name and
-// relationship fields only accept letters/spaces, emergency contact phone
-// only accepts digits and a leading '+'.
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fyp_revised/models/patient_model.dart';
 import 'package:fyp_revised/services/patient_data_service.dart';
+import 'package:fyp_revised/core/lang_text_scale.dart';
+import 'package:fyp_revised/core/lang_preference_repository.dart';
+import 'package:fyp_revised/l10n/app_localizations.dart';
 
 class PatientRegistrationPage extends StatefulWidget {
   final String caregiverId;
@@ -100,10 +88,17 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     }
   }
 
+
+  Future<void> _onPatientRegistrationComplete(AppLang selectedLang) async {
+    LangPreferenceScope.of(context).setLang(selectedLang);
+    await LangPreferenceRepository.save(selectedLang);
+  }
+
   Future<void> _savePatient() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSubmitting = true);
+    final l10n = AppLocalizations.of(context)!;
 
     try {
       final isEditing = widget.isEditing;
@@ -124,19 +119,22 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
         createdAt: isEditing ? widget.existingPatient!.createdAt : DateTime.now(),
       );
 
-      // Source of truth in Firestore.
       await FirebaseFirestore.instance
           .collection('patients')
           .doc(patientId)
           .set(patient.toMap());
 
-      // Local cache, per patientId.
+
       await PatientDataService.savePatientProfile(patient);
 
       if (!isEditing) {
-        // A newly added patient becomes this device's active patient by
-        // default; the caregiver can switch via the Patient List.
         await PatientDataService.setActivePatient(patientId);
+      }
+
+      if (mounted) {
+        final selectedAppLang =
+            _selectedLanguage == "Urdu" ? AppLang.ur : AppLang.en;
+        await _onPatientRegistrationComplete(selectedAppLang);
       }
 
       if (!mounted) return;
@@ -144,7 +142,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Could not save patient: $e")),
+          SnackBar(content: Text(l10n.couldSavePatient(e.toString()))),
         );
       }
     } finally {
@@ -154,9 +152,14 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEditing ? "Edit Patient" : "Add Patient"),
+        title: Text(
+          widget.isEditing ? l10n.editPatient : l10n.addPatient,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -168,17 +171,17 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 TextFormField(
                   controller: _nameController,
                   inputFormatters: [FilteringTextInputFormatter.allow(_lettersOnly)],
-                  decoration: const InputDecoration(
-                    labelText: "Patient Full Name",
-                    prefixIcon: Icon(Icons.person),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.patientFullName),
+                    prefixIcon: const Icon(Icons.person),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Enter patient's name";
+                      return l10n.enterPatientsNameValidator;
                     }
                     if (!_lettersOnlyFull.hasMatch(value)) {
-                      return "Name can only contain letters";
+                      return l10n.nameOnlyContainLetters;
                     }
                     return null;
                   },
@@ -190,14 +193,14 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   controller: _dobController,
                   readOnly: true,
                   onTap: _selectDate,
-                  decoration: const InputDecoration(
-                    labelText: "Date of Birth",
-                    prefixIcon: Icon(Icons.calendar_today),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.dateBirth),
+                    prefixIcon: const Icon(Icons.calendar_today),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (_selectedDate == null) {
-                      return "Select Date of Birth";
+                      return l10n.selectDateBirth;
                     }
                     return null;
                   },
@@ -207,15 +210,24 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
                 DropdownButtonFormField<String>(
                   value: _selectedGender,
-                  decoration: const InputDecoration(
-                    labelText: "Gender",
-                    prefixIcon: Icon(Icons.wc),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.gender),
+                    prefixIcon: const Icon(Icons.wc),
+                    border: const OutlineInputBorder(),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: "Male", child: Text("Male")),
-                    DropdownMenuItem(value: "Female", child: Text("Female")),
-                    DropdownMenuItem(value: "Other", child: Text("Other")),
+                  items: [
+                    DropdownMenuItem(
+                      value: "Male",
+                      child: Text(l10n.male),
+                    ),
+                    DropdownMenuItem(
+                      value: "Female",
+                      child: Text(l10n.female),
+                    ),
+                    DropdownMenuItem(
+                      value: "Other",
+                      child: Text(l10n.other),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() {
@@ -229,18 +241,18 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 TextFormField(
                   controller: _relationshipController,
                   inputFormatters: [FilteringTextInputFormatter.allow(_lettersOnly)],
-                  decoration: const InputDecoration(
-                    labelText: "Relationship with Caregiver",
-                    hintText: "e.g. Son, Daughter, Spouse",
-                    prefixIcon: Icon(Icons.family_restroom),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.relationshipCaregiver, maxLines: 2),
+                    hintText: l10n.eGSonDaughterSpouse,
+                    prefixIcon: const Icon(Icons.family_restroom),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Enter the relationship";
+                      return l10n.enterRelationship;
                     }
                     if (!_lettersOnlyFull.hasMatch(value)) {
-                      return "Relationship can only contain letters";
+                      return l10n.relationshipOnlyContainLetters;
                     }
                     return null;
                   },
@@ -250,15 +262,20 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
                 DropdownButtonFormField<String>(
                   value: _selectedLanguage,
-                  decoration: const InputDecoration(
-                    labelText: "Preferred Language",
-                    prefixIcon: Icon(Icons.language),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.preferredLanguage),
+                    prefixIcon: const Icon(Icons.language),
+                    border: const OutlineInputBorder(),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
-                        value: "English", child: Text("English")),
-                    DropdownMenuItem(value: "Urdu", child: Text("Urdu")),
+                      value: "English",
+                      child: Text(l10n.english),
+                    ),
+                    DropdownMenuItem(
+                      value: "Urdu",
+                      child: Text(l10n.urdu),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() {
@@ -272,17 +289,17 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 TextFormField(
                   controller: _emergencyNameController,
                   inputFormatters: [FilteringTextInputFormatter.allow(_lettersOnly)],
-                  decoration: const InputDecoration(
-                    labelText: "Emergency Contact Name",
-                    prefixIcon: Icon(Icons.contact_emergency),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.emergencyContactName, maxLines: 2),
+                    prefixIcon: const Icon(Icons.contact_emergency),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Enter an emergency contact name";
+                      return l10n.enterEmergencyContactName;
                     }
                     if (!_lettersOnlyFull.hasMatch(value)) {
-                      return "Name can only contain letters";
+                      return l10n.nameOnlyContainLetters;
                     }
                     return null;
                   },
@@ -294,17 +311,17 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   controller: _emergencyPhoneController,
                   keyboardType: TextInputType.phone,
                   inputFormatters: [FilteringTextInputFormatter.allow(_phoneChars)],
-                  decoration: const InputDecoration(
-                    labelText: "Emergency Contact Phone",
-                    prefixIcon: Icon(Icons.phone_in_talk),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: Text(l10n.emergencyContactPhone, maxLines: 2),
+                    prefixIcon: const Icon(Icons.phone_in_talk),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return "Enter an emergency contact phone number";
+                      return l10n.enterEmergencyContactPhoneNumber;
                     }
                     if (!_phoneFull.hasMatch(value)) {
-                      return "Phone can only contain numbers and a leading +";
+                      return l10n.phoneOnlyContainNumbersLeading;
                     }
                     return null;
                   },
@@ -314,7 +331,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
                 SizedBox(
                   width: double.infinity,
-                  height: 55,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _savePatient,
                     child: _isSubmitting
@@ -327,7 +344,8 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                             ),
                           )
                         : Text(
-                            widget.isEditing ? "Update Patient" : "Save Patient",
+                            widget.isEditing ? l10n.updatePatient : l10n.savePatient,
+                            textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 18),
                           ),
                   ),

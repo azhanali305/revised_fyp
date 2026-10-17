@@ -1,24 +1,10 @@
-// Place this file at: lib/screens/caregiver/caregiver_safe_zone_page.dart
-//
-// Mirrors caregiver_memory_page.dart's structure exactly: loads the
-// active patient via PatientLookupService (not a passed-in patientId),
-// lists items in AppListCard rows, FAB to add, edit/delete per row.
-//
-// Add this to caregiver_dashboard.dart's Manage grid:
-//   BigActionTile(
-//     icon: Icons.shield_rounded,
-//     label: 'Safe Zone',
-//     color: AppColors.danger,
-//     background: AppColors.dangerLight,
-//     onTap: () => _openManagePage(const CaregiverSafeZonePage()),
-//   ),
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/safe_zone_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'caregiver_set_safe_zone_page.dart';
 
 class CaregiverSafeZonePage extends StatefulWidget {
@@ -77,22 +63,27 @@ class _CaregiverSafeZonePageState extends State<CaregiverSafeZonePage> {
   Future<void> _deleteZone(int index) async {
     if (_patientId == null) return;
     final zone = zones[index];
+    final l10n = AppLocalizations.of(context)!;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete Safe Zone?'),
-        content: Text('Are you sure you want to delete "${zone.name}"? '
-            'The patient will no longer be alerted for this area.'),
+        title: Text(l10n.deleteSafeZone,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        content: Text(
+          l10n.sureWantDeletePatientNoLonger(zone.name),
+          maxLines: 3,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.danger)),
+            child: Text(l10n.delete,
+                style: const TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -106,13 +97,14 @@ class _CaregiverSafeZonePageState extends State<CaregiverSafeZonePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Safe Zones'),
+      appBar: SimpleTopBar(title: l10n.safeZones),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _patientId == null ? null : _addZone,
         backgroundColor: AppColors.danger,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add Safe Zone'),
+        label: Text(l10n.addSafeZone),
       ),
       body: SafeArea(
         top: false,
@@ -120,10 +112,14 @@ class _CaregiverSafeZonePageState extends State<CaregiverSafeZonePage> {
             ? const Center(child: CircularProgressIndicator())
             : zones.isEmpty
                 ? Center(
-                    child: Text(
-                      'No safe zones set yet.\nTap "Add Safe Zone" to set one, like "Home".',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        l10n.noSafeZonesSetYetTapAddSafeZone,
+                        textAlign: TextAlign.center,
+                        maxLines: 3,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
                     ),
                   )
                 : ListView.separated(
@@ -146,10 +142,14 @@ class _CaregiverSafeZonePageState extends State<CaregiverSafeZonePage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(z.name, style: Theme.of(context).textTheme.titleMedium),
+                                  // Caregiver's own free-text entry — not translated.
+                                  Text(z.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context).textTheme.titleMedium),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Radius: ${z.radiusMeters.round()} m',
+                                    l10n.radiusMetersLabel(z.radiusMeters.round().toString()),
                                     style: Theme.of(context).textTheme.bodyMedium,
                                   ),
                                 ],

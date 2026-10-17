@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Central design tokens for the whole app.
-/// Kept deliberately simple & high-contrast for patients with memory
-/// impairment: big text, big touch targets, calm colors, minimal clutter.
 class AppColors {
   static const Color background = Color(0xFFF6F8FA);
   static const Color surface = Color(0xFFFFFFFF);
 
-  // Calm primary palette (used mostly on Patient side)
-  static const Color primary = Color(0xFF3E7C97); // calm teal-blue
+
+  static const Color primary = Color(0xFF3E7C97); 
   static const Color primaryDark = Color(0xFF2C5A70);
   static const Color primaryLight = Color(0xFFDCEBF1);
 
-  // Warm accent (used for primary CTAs on Patient side)
+
   static const Color accent = Color(0xFFF2994A);
   static const Color accentLight = Color(0xFFFDEBD9);
 
-  // Caregiver side gets a distinct but harmonious secondary color
+ 
   static const Color caregiver = Color(0xFF6C63A6);
   static const Color caregiverLight = Color(0xFFEAE8F5);
 

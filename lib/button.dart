@@ -1,6 +1,4 @@
-// Add a temporary button anywhere and call this. If this doesn't show
-// a notification INSTANTLY, the problem is in setup/init — not in
-// scheduling, timing, or alarm permissions at all.
+// This file is completely for testing purpose
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -11,7 +9,7 @@ Future<void> debugShowNow() async {
   final initResult = await plugin.initialize(
     const InitializationSettings(android: androidInit),
   );
-  // ignore: avoid_print
+  
   print('Plugin init result: $initResult');
 
   const androidDetails = AndroidNotificationDetails(

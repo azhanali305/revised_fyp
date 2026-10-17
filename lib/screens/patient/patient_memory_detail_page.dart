@@ -1,30 +1,12 @@
-// Place this file at: lib/screens/patient/patient_memory_detail_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - Now takes a real MemoryModel instead of loose name/relation/icon
-//    params.
-//  - Large photo placeholder -> shows the actual caregiver-added photo
-//    (Image.file) when one exists, falling back to the same icon
-//    placeholder style when it doesn't.
-//  - "About" text -> the caregiver's real description instead of a
-//    hardcoded sentence.
-//  - "Play Description" -> actually plays the caregiver's recorded voice
-//    note (via audioplayers) when one exists; shows a clear "no
-//    recording" state instead when it doesn't, rather than pretending to
-//    play one.
-//
-// NEW DEPENDENCY (add to pubspec.yaml): audioplayers
-
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/memory_model.dart';
+import '../../l10n/app_localizations.dart';
 
-/// Patient-facing detail view for a single memory: big photo, simple
-/// description text, and a big "Play Description" button that plays the
-/// caregiver-recorded voice note.
+
 class PatientMemoryDetailPage extends StatefulWidget {
   final MemoryModel memory;
   final Color color;
@@ -76,9 +58,11 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final memory = widget.memory;
 
     return Scaffold(
+      // Memory's own name — not translated.
       appBar: SimpleTopBar(title: memory.name),
       body: SafeArea(
         top: false,
@@ -87,8 +71,7 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Photo — real image if the caregiver added one, else the
-              // same icon-placeholder look as before.
+
               Container(
                 height: 280,
                 clipBehavior: Clip.antiAlias,
@@ -101,23 +84,32 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
                     : Icon(Icons.image_rounded, size: 110, color: widget.color),
               ),
               const SizedBox(height: 22),
-              Text(memory.name, style: Theme.of(context).textTheme.headlineMedium),
+              Text(memory.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 6),
-              Text(memory.relation, style: Theme.of(context).textTheme.bodyLarge),
+              Text(memory.relation,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 20),
 
               AppListCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('About', style: Theme.of(context).textTheme.titleMedium),
+                    Text(l10n.about,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
-                    Text(
-                      memory.description.isNotEmpty
-                          ? memory.description
-                          : 'No description added yet.',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
+                    memory.description.isNotEmpty
+                        // Caregiver's real description — not translated.
+                        ? Text(memory.description, style: Theme.of(context).textTheme.bodyLarge)
+                        : Text(
+                            l10n.noDescriptionAddedYet,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
                   ],
                 ),
               ),
@@ -125,8 +117,8 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
 
               BigPrimaryButton(
                 label: !_hasVoiceNote
-                    ? 'No Voice Recording'
-                    : (isPlaying ? 'Playing…' : 'Play Description'),
+                    ? l10n.noVoiceRecording
+                    : (isPlaying ? l10n.playing : l10n.playDescription),
                 icon: !_hasVoiceNote
                     ? Icons.mic_off_rounded
                     : (isPlaying ? Icons.pause_rounded : Icons.volume_up_rounded),

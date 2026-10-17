@@ -1,13 +1,3 @@
-// Place this file at: lib/screens/caregiver/caregiver_add_calming_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - Upload File placeholder -> real file picker (audio from device
-//    storage), file copied into app storage.
-//  - Save Item -> builds a CalmingItemModel with the resolved patientId
-//    and writes it to Hive via PatientDataService.
-//
-// NEW DEPENDENCY (add to pubspec.yaml): file_picker
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
@@ -15,6 +5,28 @@ import '../../widgets/big_action_tile.dart';
 import '../../models/calming_item_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../l10n/app_localizations.dart';
+
+const _typeStyles = {
+  'Music': (Icons.music_note_rounded, AppColors.caregiver, AppColors.caregiverLight),
+  'Sound': (Icons.waves_rounded, AppColors.primary, AppColors.primaryLight),
+  'Breathing Exercise': (Icons.air_rounded, AppColors.success, AppColors.successLight),
+};
+
+// 'Music' / 'Sound' / 'Breathing Exercise' are the canonical (English)
+// values stored on CalmingItemModel.type — lookup keys, not display text.
+String _typeLabel(AppLocalizations l10n, String type) {
+  switch (type) {
+    case 'Music':
+      return l10n.music;
+    case 'Sound':
+      return l10n.sound;
+    case 'Breathing Exercise':
+      return l10n.breathingExercise;
+    default:
+      return type;
+  }
+}
 
 class CaregiverAddCalmingPage extends StatefulWidget {
   const CaregiverAddCalmingPage({super.key});
@@ -53,14 +65,15 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
   }
 
   Future<void> _saveItem() async {
+    final l10n = AppLocalizations.of(context)!;
     if (titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Enter a title.')));
+          .showSnackBar(SnackBar(content: Text(l10n.enterTitle)));
       return;
     }
     if (selectedType != 'Breathing Exercise' && filePath == null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Upload an audio file.')));
+          .showSnackBar(SnackBar(content: Text(l10n.uploadAudioFile)));
       return;
     }
 
@@ -90,7 +103,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Could not save item: $e')));
+            .showSnackBar(SnackBar(content: Text(l10n.couldSaveItem(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -99,8 +112,9 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Add Calming Item'),
+      appBar: SimpleTopBar(title: l10n.addCalmingItem),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -108,7 +122,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Type', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.type, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
@@ -116,7 +130,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                 children: types.map((t) {
                   final selected = selectedType == t.$1;
                   return ChoiceChip(
-                    label: Text(t.$1),
+                    label: Text(_typeLabel(l10n, t.$1)),
                     avatar: Icon(t.$2, size: 18, color: selected ? Colors.white : AppColors.primary),
                     selected: selected,
                     onSelected: (_) => setState(() => selectedType = t.$1),
@@ -136,20 +150,20 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
               ),
               const SizedBox(height: 22),
 
-              Text('Title', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: titleController,
                 decoration: InputDecoration(
                   hintText: selectedType == 'Breathing Exercise'
-                      ? 'e.g. Deep Breathing'
-                      : 'e.g. Ocean Waves',
+                      ? l10n.eGDeepBreathing
+                      : l10n.eGOceanWaves,
                 ),
               ),
               const SizedBox(height: 18),
 
               if (selectedType != 'Breathing Exercise') ...[
-                Text('Upload File', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.uploadFile, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: _pickFile,
@@ -170,7 +184,9 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          fileAdded ? 'Audio file added' : 'Tap to upload audio file',
+                          fileAdded ? l10n.audioFileAdded : l10n.tapUploadAudioFile,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
                           style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
                         ),
                       ],
@@ -179,34 +195,34 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                 ),
                 const SizedBox(height: 18),
               ] else ...[
-                Text('Breathing Pattern', style: Theme.of(context).textTheme.titleMedium),
+                Text(l10n.breathingPattern, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 AppListCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      _BreathRow(label: 'Breathe In', seconds: '4 sec'),
-                      SizedBox(height: 10),
-                      _BreathRow(label: 'Hold', seconds: '4 sec'),
-                      SizedBox(height: 10),
-                      _BreathRow(label: 'Breathe Out', seconds: '4 sec'),
+                    children: [
+                      _BreathRow(label: l10n.breatheIn, seconds: l10n.sec),
+                      const SizedBox(height: 10),
+                      _BreathRow(label: l10n.hold, seconds: l10n.sec),
+                      const SizedBox(height: 10),
+                      _BreathRow(label: l10n.breatheOut, seconds: l10n.sec),
                     ],
                   ),
                 ),
                 const SizedBox(height: 18),
               ],
 
-              Text('Duration (minutes)', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.durationMinutes, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: durationController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(hintText: 'e.g. 3'),
+                decoration: InputDecoration(hintText: l10n.eG),
               ),
 
               const SizedBox(height: 30),
               BigPrimaryButton(
-                label: _isSaving ? 'Saving…' : 'Save Item',
+                label: _isSaving ? l10n.saving : l10n.saveItem,
                 icon: Icons.check_rounded,
                 color: AppColors.success,
                 onTap: _isSaving ? () {} : _saveItem,
@@ -222,7 +238,10 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
 class _BreathRow extends StatelessWidget {
   final String label;
   final String seconds;
-  const _BreathRow({required this.label, required this.seconds});
+  const _BreathRow({
+    required this.label,
+    required this.seconds,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -230,7 +249,11 @@ class _BreathRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: Theme.of(context).textTheme.bodyLarge),
-        Text(seconds, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success)),
+        Text(
+          seconds,
+          textAlign: TextAlign.end,
+          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
+        ),
       ],
     );
   }

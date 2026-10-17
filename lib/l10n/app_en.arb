@@ -1,0 +1,1225 @@
+{
+  "@@locale": "en",
+  "radiusM": "Radius: {arg1} m",
+  "@radiusM": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Close",
+  "@close": {
+    "description": ""
+  },
+  "signOut": "Sign Out?",
+  "@signOut": {
+    "description": ""
+  },
+  "sureWantSignOut": "Are you sure you want to sign out?",
+  "@sureWantSignOut": {
+    "description": ""
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": ""
+  },
+  "signOutButton": "Sign Out",
+  "@signOutButton": {
+    "description": ""
+  },
+  "hello": "Hello, {arg1}",
+  "@hello": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "caringFor": "Caring for {arg1}",
+  "@caringFor": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "manage": "Manage",
+  "@manage": {
+    "description": ""
+  },
+  "signIn": "Sign In",
+  "@signIn": {
+    "description": ""
+  },
+  "email": "Email",
+  "@email": {
+    "description": ""
+  },
+  "password": "Password",
+  "@password": {
+    "description": ""
+  },
+  "logIn": "Log In",
+  "@logIn": {
+    "description": ""
+  },
+  "deleteSafeZone": "Delete Safe Zone?",
+  "@deleteSafeZone": {
+    "description": ""
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": ""
+  },
+  "noSafeZonesSetYetNtap": "No safe zones set yet.\\nTap \"Add Safe Zone\" to set one, like \"Home\".",
+  "@noSafeZonesSetYetNtap": {
+    "description": ""
+  },
+  "radiusMetersLabel": "Radius: {arg1} m",
+  "@radiusMetersLabel": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "task": "Task",
+  "@task": {
+    "description": ""
+  },
+  "category": "Category",
+  "@category": {
+    "description": ""
+  },
+  "time": "Time",
+  "@time": {
+    "description": ""
+  },
+  "change": "Change",
+  "@change": {
+    "description": ""
+  },
+  "repeatDaily": "Repeat Daily",
+  "@repeatDaily": {
+    "description": ""
+  },
+  "taskRepeatsEveryDayTime": "Task repeats every day at this time",
+  "@taskRepeatsEveryDayTime": {
+    "description": ""
+  },
+  "sendNotification": "Send Notification",
+  "@sendNotification": {
+    "description": ""
+  },
+  "patientGetsReminderAlert": "Patient gets a reminder alert",
+  "@patientGetsReminderAlert": {
+    "description": ""
+  },
+  "noMemoriesAddedYet": "No memories added yet.",
+  "@noMemoriesAddedYet": {
+    "description": ""
+  },
+  "text": "{arg1} · {arg2}",
+  "@text": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "snoozeMin": "Snooze 5 min",
+  "@snoozeMin": {
+    "description": ""
+  },
+  "done": "Done",
+  "@done": {
+    "description": ""
+  },
+  "chooseSomethingHelpFeelRelaxed": "Choose something to help you feel relaxed.",
+  "@chooseSomethingHelpFeelRelaxed": {
+    "description": ""
+  },
+  "takePhoto": "Take Photo",
+  "@takePhoto": {
+    "description": ""
+  },
+  "chooseFromGallery": "Choose from Gallery",
+  "@chooseFromGallery": {
+    "description": ""
+  },
+  "checkingPhoto": "Checking photo…",
+  "@checkingPhoto": {
+    "description": ""
+  },
+  "tapAddPhoto": "Tap to add a photo",
+  "@tapAddPhoto": {
+    "description": ""
+  },
+  "name": "Name",
+  "@name": {
+    "description": ""
+  },
+  "relationCategory": "Relation / Category",
+  "@relationCategory": {
+    "description": ""
+  },
+  "description": "Description",
+  "@description": {
+    "description": ""
+  },
+  "voiceDescription": "Voice Description",
+  "@voiceDescription": {
+    "description": ""
+  },
+  "recordVoiceDescribingPhotoPatientHear": "Record your voice describing this photo — the patient will hear it.",
+  "@recordVoiceDescribingPhotoPatientHear": {
+    "description": ""
+  },
+  "type": "Type",
+  "@type": {
+    "description": ""
+  },
+  "title": "Title",
+  "@title": {
+    "description": ""
+  },
+  "uploadFile": "Upload File",
+  "@uploadFile": {
+    "description": ""
+  },
+  "breathingPattern": "Breathing Pattern",
+  "@breathingPattern": {
+    "description": ""
+  },
+  "durationMinutes": "Duration (minutes)",
+  "@durationMinutes": {
+    "description": ""
+  },
+  "patientFullName": "Patient Full Name",
+  "@patientFullName": {
+    "description": ""
+  },
+  "dateBirth": "Date of Birth",
+  "@dateBirth": {
+    "description": ""
+  },
+  "gender": "Gender",
+  "@gender": {
+    "description": ""
+  },
+  "male": "Male",
+  "@male": {
+    "description": ""
+  },
+  "female": "Female",
+  "@female": {
+    "description": ""
+  },
+  "other": "Other",
+  "@other": {
+    "description": ""
+  },
+  "relationshipCaregiver": "Relationship with Caregiver",
+  "@relationshipCaregiver": {
+    "description": ""
+  },
+  "preferredLanguage": "Preferred Language",
+  "@preferredLanguage": {
+    "description": ""
+  },
+  "english": "English",
+  "@english": {
+    "description": ""
+  },
+  "urdu": "Urdu",
+  "@urdu": {
+    "description": ""
+  },
+  "emergencyContactName": "Emergency Contact Name",
+  "@emergencyContactName": {
+    "description": ""
+  },
+  "emergencyContactPhone": "Emergency Contact Phone",
+  "@emergencyContactPhone": {
+    "description": ""
+  },
+  "completedTasksToday": "You completed {arg1} of {arg2} tasks today!",
+  "@completedTasksToday": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      }
+    }
+  },
+  "noRoutineTasksSetUpYet": "No routine tasks set up yet.",
+  "@noRoutineTasksSetUpYet": {
+    "description": ""
+  },
+  "deletePatient": "Delete Patient?",
+  "@deletePatient": {
+    "description": ""
+  },
+  "maximumPatientsReached": "Maximum of {arg1} patients reached.",
+  "@maximumPatientsReached": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "noPatientsAddedYetNtapAdd": "No patients added yet.\\nTap \"Add Patient\" to get started.",
+  "@noPatientsAddedYetNtapAdd": {
+    "description": ""
+  },
+  "active": "Active",
+  "@active": {
+    "description": ""
+  },
+  "tryAgain": "Try Again",
+  "@tryAgain": {
+    "description": ""
+  },
+  "caregiverRegistration": "Caregiver Registration",
+  "@caregiverRegistration": {
+    "description": ""
+  },
+  "fullName": "Full Name",
+  "@fullName": {
+    "description": ""
+  },
+  "phoneNumber": "Phone Number",
+  "@phoneNumber": {
+    "description": ""
+  },
+  "confirmPassword": "Confirm Password",
+  "@confirmPassword": {
+    "description": ""
+  },
+  "register": "Register",
+  "@register": {
+    "description": ""
+  },
+  "alreadyHaveAccountSign": "Already have an account? Sign In",
+  "@alreadyHaveAccountSign": {
+    "description": ""
+  },
+  "about": "About",
+  "@about": {
+    "description": ""
+  },
+  "noDescriptionAddedYet": "No description added yet.",
+  "@noDescriptionAddedYet": {
+    "description": ""
+  },
+  "deleteMemory": "Delete Memory?",
+  "@deleteMemory": {
+    "description": ""
+  },
+  "sureWantDeleteCannotUndone": "Are you sure you want to delete \"{arg1}\"? This cannot be undone.",
+  "@sureWantDeleteCannotUndone": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "noMemoriesAddedYetNtapAdd": "No memories added yet.\\nTap \"Add Memory\" to get started.",
+  "@noMemoriesAddedYetNtapAdd": {
+    "description": ""
+  },
+  "who": "Who Is This?",
+  "@who": {
+    "description": ""
+  },
+  "scanning": "Scanning…",
+  "@scanning": {
+    "description": ""
+  },
+  "matchFound": "Match found",
+  "@matchFound": {
+    "description": ""
+  },
+  "scanAgain": "Scan Again",
+  "@scanAgain": {
+    "description": ""
+  },
+  "weCouldntFindMatchPerson": "We couldn't find a match for this person.",
+  "@weCouldntFindMatchPerson": {
+    "description": ""
+  },
+  "openLocationSettings": "Open Location Settings",
+  "@openLocationSettings": {
+    "description": ""
+  },
+  "outsideSafeZones": "Outside your safe zones",
+  "@outsideSafeZones": {
+    "description": ""
+  },
+  "currently": "It is currently",
+  "@currently": {
+    "description": ""
+  },
+  "calling": "Calling…",
+  "@calling": {
+    "description": ""
+  },
+  "uiPlaceholderNoCallActuallyPlaced": "This is a UI placeholder — no call is actually placed.",
+  "@uiPlaceholderNoCallActuallyPlaced": {
+    "description": ""
+  },
+  "memories": "Memories",
+  "@memories": {
+    "description": ""
+  },
+  "todaysTasks": "Today's Tasks",
+  "@todaysTasks": {
+    "description": ""
+  },
+  "calmingItems": "Calming Items",
+  "@calmingItems": {
+    "description": ""
+  },
+  "completedToday": "Completed Today",
+  "@completedToday": {
+    "description": ""
+  },
+  "myPatients": "My Patients",
+  "@myPatients": {
+    "description": ""
+  },
+  "memoryPage": "Memory Page",
+  "@memoryPage": {
+    "description": ""
+  },
+  "calmingPage": "Calming Page",
+  "@calmingPage": {
+    "description": ""
+  },
+  "routinePage": "Routine Page",
+  "@routinePage": {
+    "description": ""
+  },
+  "patientProfile": "Patient Profile",
+  "@patientProfile": {
+    "description": ""
+  },
+  "safeZone": "Safe Zone",
+  "@safeZone": {
+    "description": ""
+  },
+  "safeZones": "Safe Zones",
+  "@safeZones": {
+    "description": ""
+  },
+  "addRoutineTask": "Add Routine Task",
+  "@addRoutineTask": {
+    "description": ""
+  },
+  "myMemories": "My Memories",
+  "@myMemories": {
+    "description": ""
+  },
+  "calmDown": "Calm Down",
+  "@calmDown": {
+    "description": ""
+  },
+  "addMemory": "Add Memory",
+  "@addMemory": {
+    "description": ""
+  },
+  "addCalmingItem": "Add Calming Item",
+  "@addCalmingItem": {
+    "description": ""
+  },
+  "breatheIn": "Breathe In",
+  "@breatheIn": {
+    "description": ""
+  },
+  "hold": "Hold",
+  "@hold": {
+    "description": ""
+  },
+  "breatheOut": "Breathe Out",
+  "@breatheOut": {
+    "description": ""
+  },
+  "myRoutine": "My Routine",
+  "@myRoutine": {
+    "description": ""
+  },
+  "noReminders": "No reminders",
+  "@noReminders": {
+    "description": ""
+  },
+  "nextReminder": "Next reminder",
+  "@nextReminder": {
+    "description": ""
+  },
+  "whereAmI": "Where Am I",
+  "@whereAmI": {
+    "description": ""
+  },
+  "callCaregiver": "Call Caregiver",
+  "@callCaregiver": {
+    "description": ""
+  },
+  "sec": "4 sec",
+  "@sec": {
+    "description": ""
+  },
+  "music": "Music",
+  "@music": {
+    "description": ""
+  },
+  "sound": "Sound",
+  "@sound": {
+    "description": ""
+  },
+  "breathingExercise": "Breathing Exercise",
+  "@breathingExercise": {
+    "description": ""
+  },
+  "addItem": "Add Item",
+  "@addItem": {
+    "description": ""
+  },
+  "noActivePatientYetAddOne": "No active patient yet — add one from \"My Patients\".",
+  "@noActivePatientYetAddOne": {
+    "description": ""
+  },
+  "fullname": "fullName",
+  "@fullname": {
+    "description": ""
+  },
+  "relationship": "Relationship",
+  "@relationship": {
+    "description": ""
+  },
+  "preferredLanguageLabel": "Preferred language",
+  "@preferredLanguageLabel": {
+    "description": ""
+  },
+  "addPatientFirstFromMyPatients": "Add a patient first from \"My Patients\".",
+  "@addPatientFirstFromMyPatients": {
+    "description": ""
+  },
+  "there": "there",
+  "@there": {
+    "description": ""
+  },
+  "signOutMenuItem": "Sign out",
+  "@signOutMenuItem": {
+    "description": ""
+  },
+  "signUpSucceededButNoUser": "Sign up succeeded but no user id was returned.",
+  "@signUpSucceededButNoUser": {
+    "description": ""
+  },
+  "enterName": "Enter your name",
+  "@enterName": {
+    "description": ""
+  },
+  "nameOnlyContainLetters": "Name can only contain letters",
+  "@nameOnlyContainLetters": {
+    "description": ""
+  },
+  "enterEmail": "Enter email",
+  "@enterEmail": {
+    "description": ""
+  },
+  "enterPhoneNumber": "Enter phone number",
+  "@enterPhoneNumber": {
+    "description": ""
+  },
+  "phoneOnlyContainNumbersLeading": "Phone can only contain numbers and a leading +",
+  "@phoneOnlyContainNumbersLeading": {
+    "description": ""
+  },
+  "selectDateBirth": "Select Date of Birth",
+  "@selectDateBirth": {
+    "description": ""
+  },
+  "caregiverMustLeastYearsOld": "Caregiver must be at least 18 years old",
+  "@caregiverMustLeastYearsOld": {
+    "description": ""
+  },
+  "passwordMustLeastCharacters": "Password must be at least 6 characters",
+  "@passwordMustLeastCharacters": {
+    "description": ""
+  },
+  "passwordsDoMatch": "Passwords do not match",
+  "@passwordsDoMatch": {
+    "description": ""
+  },
+  "enterPatientsName": "Enter patient\\'s name",
+  "@enterPatientsName": {
+    "description": ""
+  },
+  "medication": "Medication",
+  "@medication": {
+    "description": ""
+  },
+  "meal": "Meal",
+  "@meal": {
+    "description": ""
+  },
+  "hygiene": "Hygiene",
+  "@hygiene": {
+    "description": ""
+  },
+  "exercise": "Exercise",
+  "@exercise": {
+    "description": ""
+  },
+  "appointment": "Appointment",
+  "@appointment": {
+    "description": ""
+  },
+  "memoryCare": "Memory Care",
+  "@memoryCare": {
+    "description": ""
+  },
+  "addPatient": "Add Patient",
+  "@addPatient": {
+    "description": ""
+  },
+  "editPatient": "Edit Patient",
+  "@editPatient": {
+    "description": ""
+  },
+  "addSafeZone": "Add Safe Zone",
+  "@addSafeZone": {
+    "description": ""
+  },
+  "editSafeZone": "Edit Safe Zone",
+  "@editSafeZone": {
+    "description": ""
+  },
+  "setSafeZone": "Set Safe Zone",
+  "@setSafeZone": {
+    "description": ""
+  },
+  "addTask": "Add Task",
+  "@addTask": {
+    "description": ""
+  },
+  "saveItem": "Save Item",
+  "@saveItem": {
+    "description": ""
+  },
+  "saveMemory": "Save Memory",
+  "@saveMemory": {
+    "description": ""
+  },
+  "savePatient": "Save Patient",
+  "@savePatient": {
+    "description": ""
+  },
+  "updatePatient": "Update Patient",
+  "@updatePatient": {
+    "description": ""
+  },
+  "saveSafeZone": "Save Safe Zone",
+  "@saveSafeZone": {
+    "description": ""
+  },
+  "saveTask": "Save Task",
+  "@saveTask": {
+    "description": ""
+  },
+  "saving": "Saving…",
+  "@saving": {
+    "description": ""
+  },
+  "addressFound": "Address not found",
+  "@addressFound": {
+    "description": ""
+  },
+  "couldSearchThatAddress": "Could not search that address",
+  "@couldSearchThatAddress": {
+    "description": ""
+  },
+  "pleaseNameSafeZone": "Please name this safe zone",
+  "@pleaseNameSafeZone": {
+    "description": ""
+  },
+  "searchAddress": "Search an address…",
+  "@searchAddress": {
+    "description": ""
+  },
+  "zoneNameEGHome": "Zone name (e.g. Home)",
+  "@zoneNameEGHome": {
+    "description": ""
+  },
+  "couldDeleteCheckConnectionTryAgain": "Could not delete {arg1} — check your connection and try again.",
+  "@couldDeleteCheckConnectionTryAgain": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "couldSelectCheckConnectionTryAgain": "Could not select {arg1} — check your connection and try again.",
+  "@couldSelectCheckConnectionTryAgain": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "nowActivePatient": "{arg1} is now the active patient.",
+  "@nowActivePatient": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "accessDeniedLoadingPatientsCheckFirestore": "Access denied loading patients. Check your Firestore security rules.",
+  "@accessDeniedLoadingPatientsCheckFirestore": {
+    "description": ""
+  },
+  "couldntReachServerCheckInternetConnection": "Couldn't reach the server. Check your internet connection and try again.",
+  "@couldntReachServerCheckInternetConnection": {
+    "description": ""
+  },
+  "firestoreErrorTapRetry": "Firestore error ({arg1}). Tap to retry.",
+  "@firestoreErrorTapRetry": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "somethingWentWrongLoadingPatientsTap": "Something went wrong loading patients. Tap to retry.",
+  "@somethingWentWrongLoadingPatientsTap": {
+    "description": ""
+  },
+  "pleaseSignAgainFirst": "Please sign in again first.",
+  "@pleaseSignAgainFirst": {
+    "description": ""
+  },
+  "youreSignedOutPleaseSignAgain": "You're signed out. Please sign in again to see your patients.",
+  "@youreSignedOutPleaseSignAgain": {
+    "description": ""
+  },
+  "removesAllTheirDataMemoriesRoutines": "This removes {arg1} and all their data (memories, routines, calming items) from this app. This cannot be undone.",
+  "@removesAllTheirDataMemoriesRoutines": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "selectingPatient": "Selecting a Patient",
+  "@selectingPatient": {
+    "description": ""
+  },
+  "noPatientFoundCaregiverYet": "No patient found for this caregiver yet.",
+  "@noPatientFoundCaregiverYet": {
+    "description": ""
+  },
+  "enterTitle": "Enter a title.",
+  "@enterTitle": {
+    "description": ""
+  },
+  "uploadAudioFile": "Upload an audio file.",
+  "@uploadAudioFile": {
+    "description": ""
+  },
+  "couldSaveItem": "Could not save item: {arg1}",
+  "@couldSaveItem": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "eG": "e.g. 3",
+  "@eG": {
+    "description": ""
+  },
+  "eGDeepBreathing": "e.g. Deep Breathing",
+  "@eGDeepBreathing": {
+    "description": ""
+  },
+  "eGOceanWaves": "e.g. Ocean Waves",
+  "@eGOceanWaves": {
+    "description": ""
+  },
+  "audioFileAdded": "Audio file added",
+  "@audioFileAdded": {
+    "description": ""
+  },
+  "tapUploadAudioFile": "Tap to upload audio file",
+  "@tapUploadAudioFile": {
+    "description": ""
+  },
+  "microphonePermissionRequiredRecord": "Microphone permission is required to record.",
+  "@microphonePermissionRequiredRecord": {
+    "description": ""
+  },
+  "enterMemoryName": "Enter a name.",
+  "@enterMemoryName": {
+    "description": ""
+  },
+  "couldSaveMemory": "Could not save memory: {arg1}",
+  "@couldSaveMemory": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "eGSarah": "e.g. Sarah",
+  "@eGSarah": {
+    "description": ""
+  },
+  "eGDaughterFavoritePlace": "e.g. Daughter, Favorite place",
+  "@eGDaughterFavoritePlace": {
+    "description": ""
+  },
+  "writeShortSimpleDescriptionPatientHear": "Write a short, simple description the patient will hear/read...",
+  "@writeShortSimpleDescriptionPatientHear": {
+    "description": ""
+  },
+  "noFaceWasDetectedPhotoSo": "No face was detected in this photo, so \"Who Is This?\" won't be able to recognize this person by face. The memory can still be saved.",
+  "@noFaceWasDetectedPhotoSo": {
+    "description": ""
+  },
+  "recording": "Recording…",
+  "@recording": {
+    "description": ""
+  },
+  "recordingSaved": "Recording saved",
+  "@recordingSaved": {
+    "description": ""
+  },
+  "noRecordingYet": "No recording yet",
+  "@noRecordingYet": {
+    "description": ""
+  },
+  "enterTaskName": "Enter a task name.",
+  "@enterTaskName": {
+    "description": ""
+  },
+  "couldSaveTask": "Could not save task: {arg1}",
+  "@couldSaveTask": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "eGMorningMedicine": "e.g. Morning Medicine",
+  "@eGMorningMedicine": {
+    "description": ""
+  },
+  "notificationOn": "Notification on",
+  "@notificationOn": {
+    "description": ""
+  },
+  "notificationOff": "Notification off",
+  "@notificationOff": {
+    "description": ""
+  },
+  "sureWantDeletePatientNoLonger": "Are you sure you want to delete \"{arg1}\"? The patient will no longer be alerted for this area.",
+  "@sureWantDeletePatientNoLonger": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "availableCameras": "Available cameras: ",
+  "@availableCameras": {
+    "description": ""
+  },
+  "noCamerasAvailable": "No cameras available",
+  "@noCamerasAvailable": {
+    "description": ""
+  },
+  "couldntAccessCameraCheckCameraPermission": "Couldn't access the camera. Check camera permission and try again.",
+  "@couldntAccessCameraCheckCameraPermission": {
+    "description": ""
+  },
+  "deviceDoesHaveBothFrontBack": "This device does not have both front and back cameras.",
+  "@deviceDoesHaveBothFrontBack": {
+    "description": ""
+  },
+  "couldntSwitchCameraPleaseTryAgain": "Couldn't switch camera. Please try again.",
+  "@couldntSwitchCameraPleaseTryAgain": {
+    "description": ""
+  },
+  "somethingWentWrongPleaseTryAgain": "Something went wrong. Please try again.",
+  "@somethingWentWrongPleaseTryAgain": {
+    "description": ""
+  },
+  "somethingWentWrong": "Something went wrong.",
+  "@somethingWentWrong": {
+    "description": ""
+  },
+  "pointCameraPersonsFaceTapScan": "Point the camera at the person's face and tap scan.",
+  "@pointCameraPersonsFaceTapScan": {
+    "description": ""
+  },
+  "scanFace": "Scan Face",
+  "@scanFace": {
+    "description": ""
+  },
+  "noVoiceInformationAvailablePerson": "No voice information is available for this person.",
+  "@noVoiceInformationAvailablePerson": {
+    "description": ""
+  },
+  "savedVoiceRecordingCouldFound": "The saved voice recording could not be found.",
+  "@savedVoiceRecordingCouldFound": {
+    "description": ""
+  },
+  "errorPlayingVoiceInformation": "Error playing voice information: {arg1}",
+  "@errorPlayingVoiceInformation": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "couldPlayVoiceInformation": "Could not play the voice information.",
+  "@couldPlayVoiceInformation": {
+    "description": ""
+  },
+  "stopInfo": "Stop Info",
+  "@stopInfo": {
+    "description": ""
+  },
+  "playInfo": "Play Info",
+  "@playInfo": {
+    "description": ""
+  },
+  "noVoiceRecording": "No Voice Recording",
+  "@noVoiceRecording": {
+    "description": ""
+  },
+  "playing": "Playing…",
+  "@playing": {
+    "description": ""
+  },
+  "playDescription": "Play Description",
+  "@playDescription": {
+    "description": ""
+  },
+  "noDescriptionYet": "no description yet",
+  "@noDescriptionYet": {
+    "description": ""
+  },
+  "goodMorning": "Good morning",
+  "@goodMorning": {
+    "description": ""
+  },
+  "goodAfternoon": "Good afternoon",
+  "@goodAfternoon": {
+    "description": ""
+  },
+  "goodEvening": "Good evening",
+  "@goodEvening": {
+    "description": ""
+  },
+  "goodNight": "Good night",
+  "@goodNight": {
+    "description": ""
+  },
+  "dateLabel": "{arg1}, {arg2} {arg3}",
+  "@dateLabel": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "at": "{arg1} at {arg2}",
+  "@at": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "haveNoUpcomingTasks": "You have no upcoming tasks.",
+  "@haveNoUpcomingTasks": {
+    "description": ""
+  },
+  "callingCaregiver": "Calling {arg1}…",
+  "@callingCaregiver": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "whatWouldLikeDo": "What would you like to do?",
+  "@whatWouldLikeDo": {
+    "description": ""
+  },
+  "min": "{arg1} · {arg2} min",
+  "@min": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      }
+    }
+  },
+  "yourCaregiver": "your caregiver",
+  "@yourCaregiver": {
+    "description": ""
+  },
+  "noPatientYet": "no patient yet",
+  "@noPatientYet": {
+    "description": ""
+  },
+  "enterPatientsNameValidator": "Enter patient's name",
+  "@enterPatientsNameValidator": {
+    "description": ""
+  },
+  "enterRelationship": "Enter the relationship",
+  "@enterRelationship": {
+    "description": ""
+  },
+  "relationshipOnlyContainLetters": "Relationship can only contain letters",
+  "@relationshipOnlyContainLetters": {
+    "description": ""
+  },
+  "eGSonDaughterSpouse": "e.g. Son, Daughter, Spouse",
+  "@eGSonDaughterSpouse": {
+    "description": ""
+  },
+  "enterEmergencyContactName": "Enter an emergency contact name",
+  "@enterEmergencyContactName": {
+    "description": ""
+  },
+  "enterEmergencyContactPhoneNumber": "Enter an emergency contact phone number",
+  "@enterEmergencyContactPhoneNumber": {
+    "description": ""
+  },
+  "couldSavePatient": "Could not save patient: {arg1}",
+  "@couldSavePatient": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "emailRequired": "Email is required",
+  "@emailRequired": {
+    "description": ""
+  },
+  "passwordRequired": "Password is required",
+  "@passwordRequired": {
+    "description": ""
+  },
+  "locationAccessNeededFeatureWorkPlease": "Location access is needed for this feature to work. Please enable it in your phone's Settings.",
+  "@locationAccessNeededFeatureWorkPlease": {
+    "description": ""
+  },
+  "noPatientProfileFoundDevice": "No patient profile found on this device.",
+  "@noPatientProfileFoundDevice": {
+    "description": ""
+  },
+  "somethingWentWrongSettingUpLocation": "Something went wrong setting up location tracking. Please try reopening this page.",
+  "@somethingWentWrongSettingUpLocation": {
+    "description": ""
+  },
+  "alertsWontWorkWhileAppClosed": "Alerts won't work while the app is closed or the screen is off. Tap below to allow it all the time.",
+  "@alertsWontWorkWhileAppClosed": {
+    "description": ""
+  },
+  "safe": "You are safe at:",
+  "@safe": {
+    "description": ""
+  },
+  "currentlyAt": "You are currently at:",
+  "@currentlyAt": {
+    "description": ""
+  },
+  "timeWeekdayLabel": "{arg1}:{arg2} {arg3} · {arg4}",
+  "@timeWeekdayLabel": {
+    "description": "",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      },
+      "arg4": {
+        "type": "String"
+      },
+      "arg5": {
+        "type": "String"
+      }
+    }
+  },
+  "ready": "Ready",
+  "@ready": {
+    "description": ""
+  },
+  "guidedBreathingExercise": "Guided breathing exercise",
+  "@guidedBreathingExercise": {
+    "description": ""
+  },
+  "locationAccessLimitedWhileUsingApp": "Location access is limited to \"While Using the App.\"",
+  "@locationAccessLimitedWhileUsingApp": {
+    "description": ""
+  },
+  "monday": "Monday",
+  "@monday": {
+    "description": ""
+  },
+  "tuesday": "Tuesday",
+  "@tuesday": {
+    "description": ""
+  },
+  "wednesday": "Wednesday",
+  "@wednesday": {
+    "description": ""
+  },
+  "thursday": "Thursday",
+  "@thursday": {
+    "description": ""
+  },
+  "friday": "Friday",
+  "@friday": {
+    "description": ""
+  },
+  "saturday": "Saturday",
+  "@saturday": {
+    "description": ""
+  },
+  "sunday": "Sunday",
+  "@sunday": {
+    "description": ""
+  },
+  "january": "January",
+  "@january": {
+    "description": ""
+  },
+  "february": "February",
+  "@february": {
+    "description": ""
+  },
+  "march": "March",
+  "@march": {
+    "description": ""
+  },
+  "april": "April",
+  "@april": {
+    "description": ""
+  },
+  "may": "May",
+  "@may": {
+    "description": ""
+  },
+  "june": "June",
+  "@june": {
+    "description": ""
+  },
+  "july": "July",
+  "@july": {
+    "description": ""
+  },
+  "august": "August",
+  "@august": {
+    "description": ""
+  },
+  "september": "September",
+  "@september": {
+    "description": ""
+  },
+  "october": "October",
+  "@october": {
+    "description": ""
+  },
+  "november": "November",
+  "@november": {
+    "description": ""
+  },
+  "december": "December",
+  "@december": {
+    "description": ""
+  },
+  "am": "AM",
+  "@am": {
+    "description": ""
+  },
+  "pm": "PM",
+  "@pm": {
+    "description": ""
+  },
+  "registrationFailed": "Registration failed: {arg1}",
+  "@registrationFailed": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyContact": "Emergency contact",
+  "patient": "Patient",
+  "unnamed": "Unnamed",
+  "noMemoriesAddedYetTapAddMemory": "No memories added yet.\nTap \"Add Memory\" to get started.",
+  "voiceNoteAdded": "Voice note added",
+  "noVoiceNote": "No voice note",
+  "noPatientsAddedYetTapAddPatient": "No patients added yet.\nTap \"Add Patient\" to get started.",
+  "noSafeZonesSetYetTapAddSafeZone": "No safe zones set yet.\nTap \"Add Safe Zone\" to set one, like \"Home\".",
+  "stop": "Stop",
+  "record": "Record"
+}

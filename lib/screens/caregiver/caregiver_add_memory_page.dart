@@ -1,24 +1,3 @@
-// Place this file at: lib/screens/caregiver/caregiver_add_memory_page.dart
-//
-// UI/layout is untouched except for one small addition: tapping the photo
-// box now opens a "Take Photo / Choose from Gallery" bottom sheet instead
-// of going straight to the file picker, since there are now two ways to
-// get a photo in. Logic changes:
-//  - Photo picker placeholder -> real file picker (gallery) OR real
-//    camera capture (front camera by default, with the OS camera UI's own
-//    flip-camera control to switch to the rear camera), file is copied
-//    into app storage and kept either way.
-//  - Record/Stop -> real microphone recording via the `record` package,
-//    saved as a local audio file.
-//  - Save Memory -> builds a MemoryModel with the resolved patientId and
-//    writes it to Hive via PatientDataService, instead of just popping
-//    `true` with no data.
-//
-// NEW DEPENDENCIES (add to pubspec.yaml): file_picker, image_picker, record, path_provider
-// PLATFORM SETUP NEEDED (not included — I don't have these files):
-//  - Android: RECORD_AUDIO and CAMERA permissions in AndroidManifest.xml
-//  - iOS: NSMicrophoneUsageDescription and NSCameraUsageDescription in Info.plist
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -29,6 +8,7 @@ import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../services/face_recognition_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'dart:io';
 
 class CaregiverAddMemoryPage extends StatefulWidget {
@@ -42,9 +22,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
   String? photoPath;
   bool get photoAdded => photoPath != null;
 
-  // Face embedding derived from `photoPath`, generated as soon as the
-  // photo is picked (not at save time) so a "no face found" problem is
-  // caught while the caregiver can still retake/reselect the photo.
+
   List<double>? _faceEmbedding;
   bool _isProcessingPhoto = false;
   bool _photoHasNoDetectableFace = false;
@@ -72,6 +50,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
   final _imagePicker = ImagePicker();
 
   void _showPhotoSourceSheet() {
+    final l10n = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -83,7 +62,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_rounded, color: AppColors.primary),
-              title: const Text('Take Photo'),
+              title: Text(l10n.takePhoto),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _takePhoto();
@@ -91,7 +70,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded, color: AppColors.primary),
-              title: const Text('Choose from Gallery'),
+              title: Text(l10n.chooseFromGallery),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickFromGallery();
@@ -106,8 +85,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
   Future<void> _takePhoto() async {
     final picked = await _imagePicker.pickImage(
       source: ImageSource.camera,
-      // Opens front-facing by default; the OS camera UI still provides
-      // its own flip-camera control to switch to the rear camera.
+
       preferredCameraDevice: CameraDevice.front,
     );
     if (picked == null) return;
@@ -130,10 +108,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
       _isProcessingPhoto = true;
     });
 
-    // "Who Is This?" matching depends on this embedding, but a missing
-    // face shouldn't block saving the memory itself — the caregiver may
-    // still want the photo/description/voice note even if face-scan
-    // recognition won't work for this particular person.
+
     try {
       if (!FaceRecognitionService.isReady) {
         await FaceRecognitionService.init();
@@ -156,6 +131,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
   }
 
   Future<void> _toggleRecording() async {
+    final l10n = AppLocalizations.of(context)!;
     if (isRecording) {
       final path = await _recorder.stop();
       setState(() {
@@ -168,7 +144,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
     if (!await _recorder.hasPermission()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Microphone permission is required to record.')),
+          SnackBar(content: Text(l10n.microphonePermissionRequiredRecord)),
         );
       }
       return;
@@ -183,9 +159,10 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
   }
 
   Future<void> _saveMemory() async {
+    final l10n = AppLocalizations.of(context)!;
     if (nameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Enter a name.')));
+          .showSnackBar(SnackBar(content: Text(l10n.enterMemoryName)));
       return;
     }
 
@@ -216,7 +193,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Could not save memory: $e')));
+            .showSnackBar(SnackBar(content: Text(l10n.couldSaveMemory(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -225,8 +202,9 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Add Memory'),
+      appBar: SimpleTopBar(title: l10n.addMemory),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -253,11 +231,11 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                               if (_isProcessingPhoto)
                                 Container(
                                   color: Colors.black.withOpacity(0.4),
-                                  child: const Center(
+                                  child: Center(
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        SizedBox(
+                                        const SizedBox(
                                           width: 28,
                                           height: 28,
                                           child: CircularProgressIndicator(
@@ -265,10 +243,10 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                                             color: Colors.white,
                                           ),
                                         ),
-                                        SizedBox(height: 10),
+                                        const SizedBox(height: 10),
                                         Text(
-                                          'Checking photo…',
-                                          style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
+                                          l10n.checkingPhoto,
+                                          style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
                                         ),
                                       ],
                                     ),
@@ -284,26 +262,29 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                                       color: Colors.black.withOpacity(0.55),
                                       borderRadius: BorderRadius.circular(AppRadius.chip),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.edit_rounded, size: 14, color: Colors.white),
-                                        SizedBox(width: 4),
-                                        Text('Change', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                                        const Icon(Icons.edit_rounded, size: 14, color: Colors.white),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          l10n.change,
+                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                                        ),
                                       ],
                                     ),
                                   ),
                                 ),
                             ],
                           )
-                        : const Column(
+                        : Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.add_a_photo_rounded, size: 48, color: AppColors.primary),
-                              SizedBox(height: 10),
+                              const Icon(Icons.add_a_photo_rounded, size: 48, color: AppColors.primary),
+                              const SizedBox(height: 10),
                               Text(
-                                'Tap to add a photo',
-                                style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                                l10n.tapAddPhoto,
+                                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
                               ),
                             ],
                           ),
@@ -313,13 +294,14 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               if (photoAdded && !_isProcessingPhoto && _photoHasNoDetectableFace) ...[
                 const SizedBox(height: 10),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.danger),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        "No face was detected in this photo, so \"Who Is This?\" won't be able to "
-                        "recognize this person by face. The memory can still be saved.",
+                        l10n.noFaceWasDetectedPhotoSo,
+                        maxLines: 4,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
@@ -328,37 +310,40 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               ],
               const SizedBox(height: 22),
 
-              Text('Name', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(hintText: 'e.g. Sarah'),
+                decoration: InputDecoration(hintText: l10n.eGSarah),
               ),
               const SizedBox(height: 18),
 
-              Text('Relation / Category', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.relationCategory,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: relationController,
-                decoration: const InputDecoration(hintText: 'e.g. Daughter, Favorite place'),
+                decoration: InputDecoration(hintText: l10n.eGDaughterFavoritePlace),
               ),
               const SizedBox(height: 18),
 
-              Text('Description', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.description, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: descriptionController,
                 maxLines: 4,
-                decoration: const InputDecoration(
-                  hintText: 'Write a short, simple description the patient will hear/read...',
+                decoration: InputDecoration(
+                  hintText: l10n.writeShortSimpleDescriptionPatientHear,
                 ),
               ),
               const SizedBox(height: 22),
 
-              Text('Voice Description', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.voiceDescription,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text(
-                'Record your voice describing this photo — the patient will hear it.',
+                l10n.recordVoiceDescribingPhotoPatientHear,
+                maxLines: 2,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -381,17 +366,19 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                     Expanded(
                       child: Text(
                         isRecording
-                            ? 'Recording…'
+                            ? l10n.recording
                             : recordingSaved
-                                ? 'Recording saved'
-                                : 'No recording yet',
+                                ? l10n.recordingSaved
+                                : l10n.noRecordingYet,
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
                     TextButton(
                       onPressed: _toggleRecording,
-                      child: Text(isRecording ? 'Stop' : 'Record',
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: Text(
+                        isRecording ? l10n.stop : l10n.record,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ],
                 ),
@@ -399,7 +386,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               const SizedBox(height: 30),
 
               BigPrimaryButton(
-                label: _isSaving ? 'Saving…' : 'Save Memory',
+                label: _isSaving ? l10n.saving : l10n.saveMemory,
                 icon: Icons.check_rounded,
                 color: AppColors.primary,
                 onTap: _isSaving || _isProcessingPhoto ? () {} : _saveMemory,

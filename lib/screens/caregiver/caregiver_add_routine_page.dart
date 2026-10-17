@@ -1,12 +1,3 @@
-// Place this file at: lib/screens/caregiver/caregiver_add_routine_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - Save Task -> builds a RoutineTaskModel with the resolved patientId
-//    and writes it to Hive via PatientDataService, instead of just
-//    popping `true` with no data.
-//  - If notifyEnabled is on, schedules the reminder popup right after
-//    saving via RoutineNotificationService.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
@@ -14,6 +5,29 @@ import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../services/routine_notification_service.dart';
+import '../../l10n/app_localizations.dart';
+
+// 'Medication' / 'Meal' / 'Hygiene' / 'Exercise' / 'Appointment' / 'Other'
+// are the canonical (English) values stored on RoutineTaskModel.category —
+// lookup keys, not display text.
+String _categoryLabel(AppLocalizations l10n, String category) {
+  switch (category) {
+    case 'Medication':
+      return l10n.medication;
+    case 'Meal':
+      return l10n.meal;
+    case 'Hygiene':
+      return l10n.hygiene;
+    case 'Exercise':
+      return l10n.exercise;
+    case 'Appointment':
+      return l10n.appointment;
+    case 'Other':
+      return l10n.other;
+    default:
+      return category;
+  }
+}
 
 class CaregiverAddRoutinePage extends StatefulWidget {
   const CaregiverAddRoutinePage({super.key});
@@ -50,9 +64,10 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
   }
 
   Future<void> _saveTask() async {
+    final l10n = AppLocalizations.of(context)!;
     if (titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Enter a task name.')));
+          .showSnackBar(SnackBar(content: Text(l10n.enterTaskName)));
       return;
     }
 
@@ -84,7 +99,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Could not save task: $e')));
+            .showSnackBar(SnackBar(content: Text(l10n.couldSaveTask(e.toString()))));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -93,8 +108,9 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Add Routine Task'),
+      appBar: SimpleTopBar(title: l10n.addRoutineTask),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -102,15 +118,15 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Task', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.task, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: titleController,
-                decoration: const InputDecoration(hintText: 'e.g. Morning Medicine'),
+                decoration: InputDecoration(hintText: l10n.eGMorningMedicine),
               ),
               const SizedBox(height: 22),
 
-              Text('Category', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.category, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
@@ -118,7 +134,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                 children: categories.map((c) {
                   final selected = selectedCategory == c.$1;
                   return ChoiceChip(
-                    label: Text(c.$1),
+                    label: Text(_categoryLabel(l10n, c.$1)),
                     avatar: Icon(c.$2, size: 18, color: selected ? Colors.white : c.$3),
                     selected: selected,
                     onSelected: (_) => setState(() => selectedCategory = c.$1),
@@ -138,7 +154,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
               ),
               const SizedBox(height: 22),
 
-              Text('Time', style: Theme.of(context).textTheme.titleMedium),
+              Text(l10n.time, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               AppListCard(
                 onTap: _pickTime,
@@ -149,7 +165,11 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                     Expanded(
                       child: Text(selectedTime.format(context), style: Theme.of(context).textTheme.titleMedium),
                     ),
-                    const Text('Change', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Text(
+                      l10n.change,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                    ),
                   ],
                 ),
               ),
@@ -164,8 +184,13 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Repeat Daily', style: Theme.of(context).textTheme.titleMedium),
-                          Text('Task repeats every day at this time', style: Theme.of(context).textTheme.bodyMedium),
+                          Text(l10n.repeatDaily, style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.taskRepeatsEveryDayTime,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                       ),
                     ),
@@ -188,8 +213,13 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Send Notification', style: Theme.of(context).textTheme.titleMedium),
-                          Text('Patient gets a reminder alert', style: Theme.of(context).textTheme.bodyMedium),
+                          Text(l10n.sendNotification, style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n.patientGetsReminderAlert,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                       ),
                     ),
@@ -204,7 +234,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
 
               const SizedBox(height: 30),
               BigPrimaryButton(
-                label: _isSaving ? 'Saving…' : 'Save Task',
+                label: _isSaving ? l10n.saving : l10n.saveTask,
                 icon: Icons.check_rounded,
                 color: AppColors.accent,
                 onTap: _isSaving ? () {} : _saveTask,

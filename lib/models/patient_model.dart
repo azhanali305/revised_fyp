@@ -1,16 +1,3 @@
-// Place this file at: lib/models/patient_model.dart
-//
-// Dual-purpose model:
-//  - Hive TypeAdapter (@HiveType/@HiveField) for the local cache in the
-//    'patient' box (key "profile") — used for splash-screen routing and
-//    reading the local patientId without a network call.
-//  - toMap()/fromMap() for Firestore, which needs a plain Map, not a
-//    Hive-typed object.
-//
-// After adding this file, run:
-//   dart run build_runner build --delete-conflicting-outputs
-// This generates patient_model.g.dart (PatientModelAdapter) next to it.
-
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 part 'patient_model.g.dart';
@@ -30,7 +17,7 @@ class PatientModel {
   @HiveField(5)
   final String relationshipWithCaregiver;
   @HiveField(6)
-  final String preferredLanguage; // "Urdu" or "English"
+  final String preferredLanguage;
   @HiveField(7)
   final String emergencyContactName;
   @HiveField(8)
@@ -51,7 +38,6 @@ class PatientModel {
     required this.createdAt,
   });
 
-  /// Firestore needs a plain Map, not a Hive-typed object.
   Map<String, dynamic> toMap() {
     return {
       'patientId': patientId,

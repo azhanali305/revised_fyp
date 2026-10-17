@@ -1,17 +1,9 @@
-// Place this file at: lib/screens/patient/patient_memory_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - The hardcoded `_dummyMemories` list is replaced with real memories
-//    loaded from Hive (via PatientDataService), using this device's local
-//    patientId — the same ones the caregiver added on their device.
-//  - Passes the full memory (photo/description/voice note) into the
-//    detail page instead of just name/relation/icon.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'patient_memory_detail_page.dart';
 
 const _palette = [
@@ -22,7 +14,6 @@ const _palette = [
   (AppColors.caregiver, AppColors.caregiverLight),
 ];
 
-/// Patient-facing: browse memories (read-only, large tappable cards).
 class PatientMemoryPage extends StatefulWidget {
   const PatientMemoryPage({super.key});
 
@@ -42,14 +33,17 @@ class _PatientMemoryPageState extends State<PatientMemoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'My Memories'),
+      appBar: SimpleTopBar(title: l10n.myMemories),
       body: SafeArea(
         top: false,
         child: memories.isEmpty
             ? Center(
                 child: Text(
-                  'No memories added yet.',
+                  l10n.noMemoriesAddedYet,
+                  maxLines: 2,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               )
@@ -80,9 +74,16 @@ class _PatientMemoryPageState extends State<PatientMemoryPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(m.name, style: Theme.of(context).textTheme.titleLarge),
+                              // Caregiver-entered name/relation — not translated.
+                              Text(m.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleLarge),
                               const SizedBox(height: 4),
-                              Text(m.relation, style: Theme.of(context).textTheme.bodyMedium),
+                              Text(m.relation,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodyMedium),
                             ],
                           ),
                         ),

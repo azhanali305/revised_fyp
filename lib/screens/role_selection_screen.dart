@@ -3,7 +3,6 @@ import '../theme/app_theme.dart';
 import 'patient/patient_dashboard.dart';
 import 'caregiver/caregiver_dashboard.dart';
 
-/// Landing screen. Two big, unmistakable choices — nothing else.
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
 

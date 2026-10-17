@@ -51,7 +51,7 @@ dependencies:
   flutter_timezone: ^4.1.0
 
   google_mlkit_face_detection: ^0.10.0
-  image: ^4.2.0 
+  image: ^4.2.0
   tflite_flutter: ^0.12.1
   camera: ^0.12.0+2
 
@@ -63,6 +63,23 @@ dependencies:
   flutter_map: ^7.0.2       # OpenStreetMap tiles, no API key required
   latlong2: ^0.9.1          # LatLng type used by flutter_map
   flutter_background_service: ^5.1.0  # keeps geofence tracking alive after app close
+
+  # --- English / Urdu language preference feature ---
+  # Persists the patient's chosen language (lib/core/lang_preference_repository.dart)
+  # so it survives app restarts, defaulting to English until it's explicitly set.
+  shared_preferences: ^2.3.3
+
+  # --- Localization (ARB-based, via flutter gen-l10n) ---
+  # flutter_localizations is the Flutter SDK package (not a pub.dev version —
+  # it's pinned to whichever Flutter SDK you have installed) and it in turn
+  # pins an exact `intl` version. Don't hand-pick the intl version below if
+  # `flutter pub get` rejects it — run:
+  #   flutter pub add flutter_localizations --sdk=flutter
+  #   flutter pub add intl
+  # and let pub resolve the exact intl version your installed Flutter wants.
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -80,9 +97,9 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/app_logo/CalmMind Logo.png" 
-  adaptive_icon_foreground: "assets/app_logo/Calm Mind Logo Foreground.png" 
-  adaptive_icon_background: "assets/app_logo/Calm Mind Logo Background.png" 
+  image_path: "assets/app_logo/CalmMind Logo.png"
+  adaptive_icon_foreground: "assets/app_logo/Calm Mind Logo Foreground.png"
+  adaptive_icon_background: "assets/app_logo/Calm Mind Logo Background.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -94,6 +111,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  generate: true
 
   # The MobileFaceNet model used by FaceRecognitionService (lib/services/
   # face_recognition_service.dart) for the "Who Is This?" feature. Place
@@ -128,3 +146,14 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  # Urdu font used whenever the app displays Urdu text (see the
+  # fontFamily: 'NotoNastaliqUrdu' references in
+  # lib/core/lang_text_scale.dart). Download the .ttf from
+  # https://fonts.google.com/noto/specimen/Noto+Nastaliq+Urdu and place
+  # it at this exact path before building — this entry alone doesn't
+  # fetch the file for you.
+  fonts:
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu-VariableFont_wght.ttf

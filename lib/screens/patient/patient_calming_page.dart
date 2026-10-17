@@ -1,28 +1,38 @@
-// Place this file at: lib/screens/patient/patient_calming_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - The hardcoded `_items` list is replaced with real calming items
-//    loaded from Hive (via PatientDataService) for this device's local
-//    patientId — bundled presets plus anything the caregiver added.
-//  - The "Fake progress bar" for Music/Sound sessions is now driven by
-//    real playback position via audioplayers (assets for bundled presets,
-//    local files for caregiver-uploaded ones). Deep Breathing keeps its
-//    original animated-circle-only behavior (no audio).
-//
-// NEW DEPENDENCY (add to pubspec.yaml): audioplayers
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/calming_item_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../l10n/app_localizations.dart';
 
 const _typeStyles = {
   'Music': (Icons.music_note_rounded, AppColors.caregiver, AppColors.caregiverLight),
   'Sound': (Icons.waves_rounded, AppColors.primary, AppColors.primaryLight),
   'Breathing Exercise': (Icons.air_rounded, AppColors.success, AppColors.successLight),
 };
+
+// 'Music' / 'Sound' / 'Breathing Exercise' are the canonical (English)
+// values stored on CalmingItemModel.type by the caregiver side — they are
+// lookup keys, not display text, so they stay as-is here and only get
+// translated for display via this helper.
+String _typeLabel(AppLocalizations l10n, String type) {
+  switch (type) {
+    case 'Music':
+      return l10n.music;
+    case 'Sound':
+      return l10n.sound;
+    case 'Breathing Exercise':
+      return l10n.breathingExercise;
+    default:
+      return type;
+  }
+}
+
+String _typeLine(AppLocalizations l10n, String type, int minutes, {bool guided = false}) {
+  final label = guided ? l10n.guidedBreathingExercise : _typeLabel(l10n, type);
+  return l10n.min(label, minutes.toString());
+}
 
 class PatientCalmingPage extends StatefulWidget {
   const PatientCalmingPage({super.key});
@@ -43,15 +53,18 @@ class _PatientCalmingPageState extends State<PatientCalmingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Calm Down'),
+      appBar: SimpleTopBar(title: l10n.calmDown),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
             Text(
-              "Choose something to help you feel relaxed.",
+              l10n.chooseSomethingHelpFeelRelaxed,
+              maxLines: 2,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 20),
@@ -75,12 +88,15 @@ class _PatientCalmingPageState extends State<PatientCalmingPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.title, style: Theme.of(context).textTheme.titleMedium),
+                          // Caregiver-entered item title — not translated.
+                          Text(item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 4),
                           Text(
-                            item.type == 'Breathing Exercise'
-                                ? 'Guided breathing exercise · ${item.durationMinutes} min'
-                                : '${item.type} · ${item.durationMinutes} min',
+                            _typeLine(l10n, item.type, item.durationMinutes,
+                                guided: item.type == 'Breathing Exercise'),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -107,10 +123,6 @@ class _PatientCalmingPageState extends State<PatientCalmingPage> {
   }
 }
 
-/// Full-screen calming "session" — a simple, non-distracting player UI.
-/// For "Deep Breathing" it shows a breathing circle guide. For Music/Sound
-/// it plays the item's real audio (bundled asset or caregiver-uploaded
-/// file) and drives the progress bar off actual playback position.
 class CalmingSessionPage extends StatefulWidget {
   final CalmingItemModel item;
   const CalmingSessionPage({super.key, required this.item});
@@ -182,6 +194,7 @@ class _CalmingSessionPageState extends State<CalmingSessionPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final item = widget.item;
     final progress = _duration.inMilliseconds == 0
         ? 0.0
@@ -215,18 +228,24 @@ class _CalmingSessionPageState extends State<CalmingSessionPage>
                           child: Container(
                             width: 130,
                             height: 130,
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: _color.withOpacity(0.55),
                               shape: BoxShape.circle,
                             ),
                             child: Center(
-                              child: Text(
-                                isPlaying ? (scale > 1.0 ? 'Breathe In' : 'Breathe Out') : 'Ready',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 18,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  isPlaying
+                                      ? (scale > 1.0 ? l10n.breatheIn : l10n.breatheOut)
+                                      : l10n.ready,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 18,
+                                  ),
                                 ),
                               ),
                             ),
@@ -244,9 +263,17 @@ class _CalmingSessionPageState extends State<CalmingSessionPage>
                   child: Icon(_icon, size: 100, color: _color),
                 ),
               const SizedBox(height: 30),
-              Text(item.title, style: Theme.of(context).textTheme.headlineMedium),
+              Text(item.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 8),
-              Text('${item.type} · ${item.durationMinutes} min', style: Theme.of(context).textTheme.bodyLarge),
+              Text(
+                _typeLine(l10n, item.type, item.durationMinutes),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
               const Spacer(),
 
               ClipRRect(

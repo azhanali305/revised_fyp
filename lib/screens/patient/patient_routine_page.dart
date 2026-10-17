@@ -1,17 +1,9 @@
-// Place this file at: lib/screens/patient/patient_routine_page.dart
-//
-// UI/layout is untouched. Logic changes only:
-//  - The hardcoded `tasks` list is replaced with real routine tasks
-//    loaded from Hive (via PatientDataService) for this device's local
-//    patientId — the same ones the caregiver set up.
-//  - Tapping a task to toggle done/undone now persists back to Hive, so
-//    the caregiver's "Completed Today" dashboard stat reflects it too.
-
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../l10n/app_localizations.dart';
 
 const _categoryStyles = {
   'Medication': (Icons.medication_rounded, AppColors.danger, AppColors.dangerLight),
@@ -50,9 +42,10 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final doneCount = tasks.where((t) => t.done).length;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'My Routine'),
+      appBar: SimpleTopBar(title: l10n.myRoutine),
       body: SafeArea(
         top: false,
         child: Column(
@@ -72,7 +65,8 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(
-                        'You completed $doneCount of ${tasks.length} tasks today!',
+                        l10n.completedTasksToday(doneCount.toString(), tasks.length.toString()),
+                        maxLines: 2,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -87,9 +81,14 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
             Expanded(
               child: tasks.isEmpty
                   ? Center(
-                      child: Text(
-                        'No routine tasks set up yet.',
-                        style: Theme.of(context).textTheme.bodyLarge,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: Text(
+                          l10n.noRoutineTasksSetUpYet,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
                       ),
                     )
                   : ListView.separated(
@@ -110,15 +109,21 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    // Caregiver-entered task title — not translated.
                                     Text(
                                       t.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                             decoration: t.done ? TextDecoration.lineThrough : null,
                                             color: t.done ? AppColors.textSecondary : AppColors.textPrimary,
                                           ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(t.formattedTime, style: Theme.of(context).textTheme.bodyMedium),
+                                    Text(t.formattedTime,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context).textTheme.bodyMedium),
                                   ],
                                 ),
                               ),
