@@ -64,6 +64,11 @@ dependencies:
   latlong2: ^0.9.1          # LatLng type used by flutter_map
   flutter_background_service: ^5.1.0  # keeps geofence tracking alive after app close
 
+  # --- English / Urdu language preference feature ---
+  # Persists the patient's chosen language (lib/core/lang_preference_repository.dart)
+  # so it survives app restarts, defaulting to English until it's explicitly set.
+  shared_preferences: ^2.3.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -128,3 +133,14 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  # Urdu font used whenever the app displays Urdu text (see the
+  # fontFamily: 'NotoNastaliqUrdu' references in
+  # lib/core/lang_text_scale.dart). Download the .ttf from
+  # https://fonts.google.com/noto/specimen/Noto+Nastaliq+Urdu and place
+  # it at this exact path before building — this entry alone doesn't
+  # fetch the file for you.
+  fonts:
+    - family: NotoNastaliqUrdu
+      fonts:
+        - asset: assets/fonts/NotoNastaliqUrdu-VariableFont_wght.ttf

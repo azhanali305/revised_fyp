@@ -10,6 +10,17 @@
 //    original animated-circle-only behavior (no audio).
 //
 // NEW DEPENDENCY (add to pubspec.yaml): audioplayers
+//
+// Language: list intro text, item type/duration subtitle, session title
+// subtitle, and the breathing-circle center label are all bilingual.
+// The item's own title (caregiver-entered) is left as-is.
+//
+// Overflow note: the breathing circle's center text sits in a FIXED
+// 130x130 circle. A two-line bilingual label there is the single
+// highest overflow risk in this file, so that one spot is wrapped in a
+// FittedBox(fit: BoxFit.scaleDown) — it shrinks automatically rather
+// than clipping, regardless of device font size or Urdu's taller
+// line-height.
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -17,12 +28,29 @@ import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/calming_item_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../core/lang_text_scale.dart';
 
 const _typeStyles = {
   'Music': (Icons.music_note_rounded, AppColors.caregiver, AppColors.caregiverLight),
   'Sound': (Icons.waves_rounded, AppColors.primary, AppColors.primaryLight),
   'Breathing Exercise': (Icons.air_rounded, AppColors.success, AppColors.successLight),
 };
+
+const _typeLabelsUrdu = {
+  'Music': 'موسیقی',
+  'Sound': 'آواز',
+  'Breathing Exercise': 'رہنمائی شدہ سانس کی مشق',
+};
+
+String _typeLine(String type, int minutes, {bool guided = false}) {
+  final label = guided ? 'Guided breathing exercise' : type;
+  return '$label · $minutes min';
+}
+
+String _typeLineUrdu(String type, int minutes) {
+  final label = _typeLabelsUrdu[type] ?? type;
+  return '$label · $minutes منٹ';
+}
 
 class PatientCalmingPage extends StatefulWidget {
   const PatientCalmingPage({super.key});
@@ -44,14 +72,20 @@ class _PatientCalmingPageState extends State<PatientCalmingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Calm Down'),
+      appBar: const SimpleTopBar(
+        title: 'Calm Down',
+        titleUrdu: 'پرسکون ہوں',
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            Text(
+            BilingualLine(
               "Choose something to help you feel relaxed.",
+              'کچھ ایسا منتخب کریں جو آپ کو پرسکون محسوس کرنے میں مدد دے۔',
+              wrap: true,
+              maxLines: 2,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 20),
@@ -75,12 +109,16 @@ class _PatientCalmingPageState extends State<PatientCalmingPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.title, style: Theme.of(context).textTheme.titleMedium),
+                          // Caregiver-entered item title — not translated.
+                          Text(item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 4),
-                          Text(
-                            item.type == 'Breathing Exercise'
-                                ? 'Guided breathing exercise · ${item.durationMinutes} min'
-                                : '${item.type} · ${item.durationMinutes} min',
+                          BilingualLine(
+                            _typeLine(item.type, item.durationMinutes,
+                                guided: item.type == 'Breathing Exercise'),
+                            _typeLineUrdu(item.type, item.durationMinutes),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -215,18 +253,30 @@ class _CalmingSessionPageState extends State<CalmingSessionPage>
                           child: Container(
                             width: 130,
                             height: 130,
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: _color.withOpacity(0.55),
                               shape: BoxShape.circle,
                             ),
+                            // Fixed-size circle: FittedBox guarantees the
+                            // bilingual two-line label always shrinks to
+                            // fit rather than overflowing the circle.
                             child: Center(
-                              child: Text(
-                                isPlaying ? (scale > 1.0 ? 'Breathe In' : 'Breathe Out') : 'Ready',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 18,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: BilingualLine(
+                                  isPlaying
+                                      ? (scale > 1.0 ? 'Breathe In' : 'Breathe Out')
+                                      : 'Ready',
+                                  isPlaying
+                                      ? (scale > 1.0 ? 'سانس اندر لیں' : 'سانس باہر نکالیں')
+                                      : 'تیار',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 18,
+                                  ),
                                 ),
                               ),
                             ),
@@ -244,9 +294,19 @@ class _CalmingSessionPageState extends State<CalmingSessionPage>
                   child: Icon(_icon, size: 100, color: _color),
                 ),
               const SizedBox(height: 30),
-              Text(item.title, style: Theme.of(context).textTheme.headlineMedium),
+              // Caregiver-entered item title — not translated.
+              Text(item.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 8),
-              Text('${item.type} · ${item.durationMinutes} min', style: Theme.of(context).textTheme.bodyLarge),
+              BilingualLine(
+                _typeLine(item.type, item.durationMinutes),
+                _typeLineUrdu(item.type, item.durationMinutes),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
               const Spacer(),
 
               ClipRRect(

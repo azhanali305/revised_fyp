@@ -1,5 +1,23 @@
 // Place this file at:
 // lib/screens/patient/face_scan_page.dart
+//
+// Language: app bar title, scanning indicator, instruction text, both
+// scan buttons, and all three result panels (match / no match / error)
+// are bilingual. The matched memory's own name/relation (caregiver
+// entered) are left as-is. SnackBar messages stay English-only, same
+// reasoning as the rest of this batch — transient, narrow toasts.
+//
+// CHANGE FROM YOUR VERSION: `errorMessage` was a single English string
+// used both for the UI and (implicitly) as the only version of the
+// message. Since the UI now needs an English AND an Urdu version of
+// whichever error occurred, there are now two parallel fields
+// (`errorMessage` / `errorMessageUrdu`) set together at every assignment
+// site — the trigger conditions themselves are unchanged.
+//
+// Custom AppBar (not SimpleTopBar, since this screen intentionally uses
+// a black bar over the camera preview): toolbarHeight is bumped by the
+// same +18px SimpleTopBar uses for a bilingual title, so the second line
+// never clips against the toolbar.
 
 import 'dart:io';
 
@@ -12,6 +30,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/face_recognition_service.dart';
+import '../../core/lang_text_scale.dart';
 
 enum _ScanState {
   idle,
@@ -32,6 +51,7 @@ class _FaceScanPageState extends State<FaceScanPage> {
   _ScanState state = _ScanState.idle;
 
   String? errorMessage;
+  String? errorMessageUrdu;
   FaceMatch? result;
 
   List<CameraDescription> _cameras = [];
@@ -100,6 +120,8 @@ class _FaceScanPageState extends State<FaceScanPage> {
         errorMessage =
             "Couldn't access the camera. "
             "Check camera permission and try again.";
+        errorMessageUrdu =
+            'کیمرہ تک رسائی حاصل نہیں ہو سکی۔ کیمرے کی اجازت چیک کریں اور دوبارہ کوشش کریں۔';
       });
     }
   }
@@ -187,6 +209,7 @@ class _FaceScanPageState extends State<FaceScanPage> {
         state = _ScanState.error;
         errorMessage =
             "Couldn't switch camera. Please try again.";
+        errorMessageUrdu = 'کیمرہ تبدیل نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔';
       });
     } finally {
       if (mounted) {
@@ -222,6 +245,7 @@ class _FaceScanPageState extends State<FaceScanPage> {
     setState(() {
       state = _ScanState.scanning;
       errorMessage = null;
+      errorMessageUrdu = null;
       result = null;
     });
 
@@ -279,6 +303,7 @@ class _FaceScanPageState extends State<FaceScanPage> {
         state = _ScanState.error;
         errorMessage =
             'Something went wrong. Please try again.';
+        errorMessageUrdu = 'کچھ غلط ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔';
       });
     }
   }
@@ -292,6 +317,7 @@ class _FaceScanPageState extends State<FaceScanPage> {
       state = _ScanState.idle;
       result = null;
       errorMessage = null;
+      errorMessageUrdu = null;
     });
   }
 
@@ -307,11 +333,12 @@ class _FaceScanPageState extends State<FaceScanPage> {
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text(
+        toolbarHeight: kToolbarHeight + 18,
+        title: const BilingualLine(
           'Who Is This?',
-          style: TextStyle(
-            color: Colors.white,
-          ),
+          'یہ کون ہے؟',
+          style: TextStyle(color: Colors.white),
+          maxLines: 1,
         ),
         leading: IconButton(
           icon: const Icon(
@@ -402,13 +429,13 @@ class _FaceScanPageState extends State<FaceScanPage> {
                   // -----------------------------------------------------------
 
                   if (state == _ScanState.scanning)
-                    const Positioned(
+                    Positioned(
                       bottom: 40,
                       left: 0,
                       right: 0,
                       child: Column(
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             width: 32,
                             height: 32,
                             child:
@@ -417,9 +444,11 @@ class _FaceScanPageState extends State<FaceScanPage> {
                               strokeWidth: 3,
                             ),
                           ),
-                          SizedBox(height: 12),
-                          Text(
+                          const SizedBox(height: 12),
+                          const BilingualLine(
                             'Scanning…',
+                            'اسکین ہو رہا ہے…',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
@@ -523,9 +552,8 @@ class _FaceScanPageState extends State<FaceScanPage> {
 
       case _ScanState.error:
         return _ErrorResult(
-          message:
-              errorMessage ??
-              'Something went wrong.',
+          messageEn: errorMessage ?? 'Something went wrong.',
+          messageUr: errorMessageUrdu ?? 'کچھ غلط ہو گیا۔',
           onRetry: () {
             _reset();
 
@@ -540,10 +568,13 @@ class _FaceScanPageState extends State<FaceScanPage> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            BilingualLine(
               "Point the camera at the person's face "
-              "and tap scan.",
+                  "and tap scan.",
+              'کیمرہ اس شخص کے چہرے کی طرف رکھیں اور اسکین پر تھپتھپائیں۔',
               textAlign: TextAlign.center,
+              wrap: true,
+              maxLines: 2,
               style:
                   Theme.of(context).textTheme.bodyLarge,
             ),
@@ -554,6 +585,9 @@ class _FaceScanPageState extends State<FaceScanPage> {
               label: state == _ScanState.scanning
                   ? 'Scanning…'
                   : 'Scan Face',
+              labelUrdu: state == _ScanState.scanning
+                  ? 'اسکین ہو رہا ہے…'
+                  : 'چہرہ اسکین کریں',
               icon: Icons.camera_alt_rounded,
               color: AppColors.danger,
               onTap:
@@ -699,6 +733,7 @@ class _MatchResultState extends State<_MatchResult> {
         // ---------------------------------------------------------------------
 
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             hasPhoto
                 ? ClipRRect(
@@ -736,19 +771,25 @@ class _MatchResultState extends State<_MatchResult> {
                         size: 20,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        'Match found',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium,
+                      Flexible(
+                        child: BilingualLine(
+                          'Match found',
+                          'مماثلت مل گئی',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium,
+                        ),
                       ),
                     ],
                   ),
 
                   const SizedBox(height: 2),
 
+                  // Caregiver-entered name/relation — not translated.
                   Text(
                     widget.memory.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context)
                         .textTheme
                         .headlineMedium,
@@ -756,6 +797,8 @@ class _MatchResultState extends State<_MatchResult> {
 
                   Text(
                     widget.memory.relation,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: Theme.of(context)
                         .textTheme
                         .bodyLarge,
@@ -779,6 +822,9 @@ class _MatchResultState extends State<_MatchResult> {
                 label: _isPlaying
                     ? 'Stop Info'
                     : 'Play Info',
+                labelUrdu: _isPlaying
+                    ? 'معلومات روکیں'
+                    : 'معلومات چلائیں',
                 icon: _isPlaying
                     ? Icons.stop_rounded
                     : Icons.volume_up_rounded,
@@ -799,8 +845,10 @@ class _MatchResultState extends State<_MatchResult> {
           width: double.infinity,
           child: TextButton(
             onPressed: widget.onScanAgain,
-            child: const Text(
+            child: const BilingualLine(
               'Scan Again',
+              'دوبارہ اسکین کریں',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontWeight: FontWeight.w700,
               ),
@@ -836,9 +884,12 @@ class _NoMatchResult extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        Text(
+        BilingualLine(
           "We couldn't find a match for this person.",
+          'ہمیں اس شخص کے لیے کوئی مماثلت نہیں ملی۔',
           textAlign: TextAlign.center,
+          wrap: true,
+          maxLines: 2,
           style:
               Theme.of(context).textTheme.bodyLarge,
         ),
@@ -849,6 +900,7 @@ class _NoMatchResult extends StatelessWidget {
           width: double.infinity,
           child: BigPrimaryButton(
             label: 'Scan Again',
+            labelUrdu: 'دوبارہ اسکین کریں',
             icon: Icons.camera_alt_rounded,
             color: AppColors.danger,
             onTap: onScanAgain,
@@ -864,11 +916,13 @@ class _NoMatchResult extends StatelessWidget {
 // =============================================================================
 
 class _ErrorResult extends StatelessWidget {
-  final String message;
+  final String messageEn;
+  final String messageUr;
   final VoidCallback onRetry;
 
   const _ErrorResult({
-    required this.message,
+    required this.messageEn,
+    required this.messageUr,
     required this.onRetry,
   });
 
@@ -877,9 +931,12 @@ class _ErrorResult extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          message,
+        BilingualLine(
+          messageEn,
+          messageUr,
           textAlign: TextAlign.center,
+          wrap: true,
+          maxLines: 3,
           style:
               Theme.of(context).textTheme.bodyLarge,
         ),
@@ -888,6 +945,7 @@ class _ErrorResult extends StatelessWidget {
 
         BigPrimaryButton(
           label: 'Try Again',
+          labelUrdu: 'دوبارہ کوشش کریں',
           icon: Icons.refresh_rounded,
           color: AppColors.danger,
           onTap: onRetry,

@@ -3,6 +3,11 @@
 // Back on flutter_map (OSM, no API key) instead of google_maps_flutter.
 // Search an address, tap the map to drop the pin, drag a slider for
 // radius, name it, save.
+//
+// Language: top bar title, "Radius: X m" label, and the save button are
+// bilingual. The search field hint, the zone-name field hint, and
+// SnackBar messages are kept English-only (hints sit inside a single-
+// line input; SnackBars are transient/narrow).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -13,6 +18,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/safe_zone_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../core/lang_text_scale.dart';
 
 class CaregiverSetSafeZonePage extends StatefulWidget {
   final String patientId;
@@ -106,7 +112,9 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: SimpleTopBar(
-          title: widget.existingZone == null ? 'Set Safe Zone' : 'Edit Safe Zone'),
+        title: widget.existingZone == null ? 'Set Safe Zone' : 'Edit Safe Zone',
+        titleUrdu: widget.existingZone == null ? 'محفوظ علاقہ مقرر کریں' : 'محفوظ علاقے میں ترمیم کریں',
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -177,8 +185,11 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text('Radius: ${_radius.round()} m',
-                      style: Theme.of(context).textTheme.bodyMedium),
+                  BilingualLine(
+                    'Radius: ${_radius.round()} m',
+                    'رداس: ${_radius.round()} میٹر',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   Slider(
                     value: _radius,
                     min: 50,
@@ -190,6 +201,7 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                   const SizedBox(height: 8),
                   BigPrimaryButton(
                     label: _saving ? 'Saving…' : 'Save Safe Zone',
+                    labelUrdu: _saving ? 'محفوظ ہو رہا ہے…' : 'محفوظ علاقہ محفوظ کریں',
                     icon: Icons.check_rounded,
                     color: AppColors.caregiver,
                     onTap: _saving ? () {} : _save,

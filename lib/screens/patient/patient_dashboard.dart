@@ -15,6 +15,16 @@
 //  - Your greeting logic (4-tier: morning/afternoon/evening/night) and
 //    the commented-out back button are both kept exactly as you have
 //    them.
+//  - Language: static UI text (greeting, date, section header, reminder
+//    card) is now shown in English AND Urdu together, with whichever is
+//    the patient's preferred language rendered larger, via
+//    EnglishText/UrduText from core/lang_text_scale.dart. Dynamic content
+//    (the routine task's own title, entered by the caregiver) is left
+//    as-is since it has no automatic translation.
+//    NOTE: Tile labels (My Memories, Calm Down, etc.) are rendered inside
+//    BigActionTile, which isn't updated here — labelUrdu is included in
+//    the tile config so it's ready once that widget supports a second
+//    language line.
 
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -24,6 +34,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../models/routine_task_model.dart';
 import '../../models/patient_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../core/lang_text_scale.dart';
 import '../sign_in_screen.dart';
 import 'patient_memory_page.dart';
 import 'patient_calming_page.dart';
@@ -34,18 +45,26 @@ import 'face_scan_page.dart';
 class _Tile {
   final IconData icon;
   final String label;
+  final String labelUrdu;
   final Color color;
   final Color background;
   final Widget Function() page;
-  const _Tile(this.icon, this.label, this.color, this.background, this.page);
+  const _Tile(this.icon, this.label, this.labelUrdu, this.color, this.background, this.page);
 }
 
 const _weekdays = [
   'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
 ];
+const _weekdaysUrdu = [
+  'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ', 'اتوار'
+];
 const _months = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'
+];
+const _monthsUrdu = [
+  'جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون',
+  'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'
 ];
 const _categoryIcons = {
   'Medication': Icons.medication_rounded,
@@ -72,11 +91,11 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
   Timer? _dashboardTimer;
 
   final _tiles = [
-    _Tile(Icons.photo_album_rounded, 'My Memories', AppColors.primary, AppColors.primaryLight, () => const PatientMemoryPage()),
-    _Tile(Icons.self_improvement_rounded, 'Calm Down', AppColors.success, AppColors.successLight, () => const PatientCalmingPage()),
-    _Tile(Icons.checklist_rounded, 'My Routine', AppColors.accent, AppColors.accentLight, () => const PatientRoutinePage()),
-    _Tile(Icons.location_on_rounded, 'Where Am I', AppColors.caregiver, AppColors.caregiverLight, () => const WhereAmIPage()),
-    _Tile(Icons.face_retouching_natural_rounded, 'Who Is This?', AppColors.danger, AppColors.dangerLight, () => const FaceScanPage()),
+    _Tile(Icons.photo_album_rounded, 'My Memories', 'میری یادیں', AppColors.primary, AppColors.primaryLight, () => const PatientMemoryPage()),
+    _Tile(Icons.self_improvement_rounded, 'Calm Down', 'پرسکون ہوں', AppColors.success, AppColors.successLight, () => const PatientCalmingPage()),
+    _Tile(Icons.checklist_rounded, 'My Routine', 'میرا معمول', AppColors.accent, AppColors.accentLight, () => const PatientRoutinePage()),
+    _Tile(Icons.location_on_rounded, 'Where Am I', 'میں کہاں ہوں', AppColors.caregiver, AppColors.caregiverLight, () => const WhereAmIPage()),
+    _Tile(Icons.face_retouching_natural_rounded, 'Who Is This?', 'یہ کون ہے؟', AppColors.danger, AppColors.dangerLight, () => const FaceScanPage()),
   ];
 
   @override
@@ -197,10 +216,32 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     return 'Good night';
   }
 
+  String _greetingUrdu(int hour) {
+    if (hour >= 5 && hour < 12) {
+      return 'صبح بخیر';
+    }
+
+    if (hour >= 12 && hour < 17) {
+      return 'دوپہر بخیر';
+    }
+
+    if (hour >= 17 && hour < 21) {
+      return 'شام بخیر';
+    }
+
+    return 'شب بخیر';
+  }
+
   String _formattedDate(DateTime date) {
     final weekday = _weekdays[date.weekday - 1];
     final month = _months[date.month - 1];
     return '$weekday, ${date.day} $month';
+  }
+
+  String _formattedDateUrdu(DateTime date) {
+    final weekday = _weekdaysUrdu[date.weekday - 1];
+    final month = _monthsUrdu[date.month - 1];
+    return '$weekday، ${date.day} $month';
   }
 
   // ---------------- Next reminder ----------------
@@ -240,7 +281,43 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     return '${isTomorrow ? "Tomorrow" : "Today"} at $formatted';
   }
 
-  Widget _reminderCard({required IconData icon, required String label, required String title, String? subtitle}) {
+  String _reminderTimeTextUrdu(DateTime time, DateTime now) {
+    final isTomorrow = time.year != now.year || time.month != now.month || time.day != now.day;
+    final formatted = TimeOfDay.fromDateTime(time).format(context);
+    return '${isTomorrow ? "کل" : "آج"} $formatted بجے';
+  }
+
+  /// Renders an English line above a smaller/larger Urdu line (size set
+  /// by the current LangPreference), for a piece of static UI text that
+  /// has both an English and an Urdu version.
+  Widget _bilingualLine(
+    String en,
+    String ur, {
+    required TextStyle enStyle,
+    required TextStyle urStyle,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EnglishText(
+          child: Text(en, style: enStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+        const SizedBox(height: 2),
+        UrduText(
+          child: Text(ur, style: urStyle, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ],
+    );
+  }
+
+  Widget _reminderCard({
+    required IconData icon,
+    required String label,
+    required String labelUrdu,
+    required String title,
+    String? subtitle,
+    String? subtitleUrdu,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -261,19 +338,31 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: const TextStyle(
-                        fontSize: 14, color: AppColors.primaryDark, fontWeight: FontWeight.w600)),
+                _bilingualLine(
+                  label,
+                  labelUrdu,
+                  enStyle: const TextStyle(
+                      fontSize: 14, color: AppColors.primaryDark, fontWeight: FontWeight.w600),
+                  urStyle: const TextStyle(
+                      fontSize: 14, color: AppColors.primaryDark, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 3),
+                // Dynamic content (caregiver-entered task title) — shown
+                // as-is, no automatic translation available.
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                 if (subtitle != null) ...[
                   const SizedBox(height: 3),
-                  Text(subtitle,
-                      style: const TextStyle(
-                          fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
+                  _bilingualLine(
+                    subtitle,
+                    subtitleUrdu ?? subtitle,
+                    enStyle: const TextStyle(
+                        fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                    urStyle: const TextStyle(
+                        fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+                  ),
                 ],
               ],
             ),
@@ -289,6 +378,7 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
       return _reminderCard(
         icon: Icons.notifications_none_rounded,
         label: 'No reminders',
+        labelUrdu: 'کوئی یاد دہانی نہیں',
         title: 'You have no upcoming tasks.',
       );
     }
@@ -297,28 +387,30 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     return _reminderCard(
       icon: _categoryIcons[task.category] ?? Icons.task_alt_rounded,
       label: 'Next reminder',
+      labelUrdu: 'اگلی یاد دہانی',
       title: task.title,
       subtitle: _reminderTimeText(time, DateTime.now()),
+      subtitleUrdu: _reminderTimeTextUrdu(time, DateTime.now()),
     );
   }
 
-  void _callCaregiver() {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20)),
-        title: Text('Calling $_caregiverName…'),
-        content: const Text('This is a UI placeholder — no call is actually placed.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
+  // void _callCaregiver() {
+  //   showDialog(
+  //     context: context,
+  //     builder: (_) => AlertDialog(
+  //       shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(20)),
+  //       title: Text('Calling $_caregiverName…'),
+  //       content: const Text('This is a UI placeholder — no call is actually placed.'),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Navigator.pop(context),
+  //           child: const Text('Close'),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   Future<void> _handleTripleTapCandidate() async {
     _tapCount++;
@@ -378,26 +470,33 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${_greeting(now.hour)}, $_patientName',
-                                style: Theme.of(context).textTheme.titleLarge),
-                            const SizedBox(height: 4),
-                            Text(_formattedDate(now),
-                                style: Theme.of(context).textTheme.bodyMedium),
-                          ],
+                        child: _bilingualLine(
+                          '${_greeting(now.hour)}, $_patientName',
+                          '${_greetingUrdu(now.hour)}، $_patientName',
+                          enStyle: Theme.of(context).textTheme.titleLarge!,
+                          urStyle: Theme.of(context).textTheme.titleLarge!,
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  _bilingualLine(
+                    _formattedDate(now),
+                    _formattedDateUrdu(now),
+                    enStyle: Theme.of(context).textTheme.bodyMedium!,
+                    urStyle: Theme.of(context).textTheme.bodyMedium!,
                   ),
                   const SizedBox(height: 24),
 
                   _buildReminderBanner(),
 
                   const SizedBox(height: 28),
-                  Text('What would you like to do?',
-                      style: Theme.of(context).textTheme.titleLarge),
+                  _bilingualLine(
+                    'What would you like to do?',
+                    'آپ کیا کرنا چاہیں گے؟',
+                    enStyle: Theme.of(context).textTheme.titleLarge!,
+                    urStyle: Theme.of(context).textTheme.titleLarge!,
+                  ),
                   const SizedBox(height: 16),
 
                   GridView.count(
@@ -412,17 +511,18 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
                         BigActionTile(
                           icon: t.icon,
                           label: t.label,
+                          labelUrdu: t.labelUrdu,
                           color: t.color,
                           background: t.background,
                           onTap: () => _navigateAndRefresh(t.page()),
                         ),
-                      BigActionTile(
-                        icon: Icons.phone_rounded,
-                        label: 'Call Caregiver',
-                        color: AppColors.primaryDark,
-                        background: AppColors.primaryLight,
-                        onTap: _callCaregiver,
-                      ),
+                      // BigActionTile(
+                      //   icon: Icons.phone_rounded,
+                      //   label: 'Call Caregiver',
+                      //   color: AppColors.primaryDark,
+                      //   background: AppColors.primaryLight,
+                      //   onTap: _callCaregiver,
+                      // ),
                     ],
                   ),
                 ],

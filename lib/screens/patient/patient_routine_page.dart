@@ -6,12 +6,17 @@
 //    patientId — the same ones the caregiver set up.
 //  - Tapping a task to toggle done/undone now persists back to Hive, so
 //    the caregiver's "Completed Today" dashboard stat reflects it too.
+//
+// Language: top bar title, the "completed X of Y" progress banner, and
+// the empty state are bilingual. The task's own title (caregiver-entered)
+// and its formatted time are left as-is.
 
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../core/lang_text_scale.dart';
 
 const _categoryStyles = {
   'Medication': (Icons.medication_rounded, AppColors.danger, AppColors.dangerLight),
@@ -52,7 +57,10 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
   Widget build(BuildContext context) {
     final doneCount = tasks.where((t) => t.done).length;
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'My Routine'),
+      appBar: const SimpleTopBar(
+        title: 'My Routine',
+        titleUrdu: 'میرا معمول',
+      ),
       body: SafeArea(
         top: false,
         child: Column(
@@ -71,8 +79,11 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
                     const Icon(Icons.emoji_events_rounded, color: AppColors.success, size: 30),
                     const SizedBox(width: 14),
                     Expanded(
-                      child: Text(
+                      child: BilingualLine(
                         'You completed $doneCount of ${tasks.length} tasks today!',
+                        'آپ نے آج $doneCount میں سے ${tasks.length} کام مکمل کیے!',
+                        wrap: true,
+                        maxLines: 2,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -87,9 +98,16 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
             Expanded(
               child: tasks.isEmpty
                   ? Center(
-                      child: Text(
-                        'No routine tasks set up yet.',
-                        style: Theme.of(context).textTheme.bodyLarge,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: BilingualLine(
+                          'No routine tasks set up yet.',
+                          'ابھی تک کوئی معمول کا کام مقرر نہیں کیا گیا۔',
+                          textAlign: TextAlign.center,
+                          wrap: true,
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
                       ),
                     )
                   : ListView.separated(
@@ -110,15 +128,21 @@ class _PatientRoutinePageState extends State<PatientRoutinePage> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
+                                    // Caregiver-entered task title — not translated.
                                     Text(
                                       t.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                             decoration: t.done ? TextDecoration.lineThrough : null,
                                             color: t.done ? AppColors.textSecondary : AppColors.textPrimary,
                                           ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(t.formattedTime, style: Theme.of(context).textTheme.bodyMedium),
+                                    Text(t.formattedTime,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context).textTheme.bodyMedium),
                                   ],
                                 ),
                               ),

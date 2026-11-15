@@ -6,6 +6,10 @@
 //    presets (Deep Breathing, Ocean Waves, Piano Melody, Rainfall) the
 //    first time it's opened for a patient.
 //  - Delete removes the item from Hive, not just from memory.
+//
+// Language: the top bar title is bilingual. The FAB label and the
+// type-badge chip on each row are kept English-only — both are compact,
+// fixed-height Material widgets where a second line risks clipping.
 
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
@@ -67,7 +71,10 @@ class _CaregiverCalmingPageState extends State<CaregiverCalmingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Calming Page'),
+      appBar: const SimpleTopBar(
+        title: 'Calming Page',
+        titleUrdu: 'آرام دہ صفحہ',
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addItem,
         backgroundColor: AppColors.success,

@@ -6,12 +6,17 @@
 //    patientId — the same ones the caregiver added on their device.
 //  - Passes the full memory (photo/description/voice note) into the
 //    detail page instead of just name/relation/icon.
+//
+// Language: top bar title and empty state are bilingual. Memory
+// name/relation are the caregiver's own free-text entries and are left
+// as-is.
 
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
+import '../../core/lang_text_scale.dart';
 import 'patient_memory_detail_page.dart';
 
 const _palette = [
@@ -43,13 +48,19 @@ class _PatientMemoryPageState extends State<PatientMemoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'My Memories'),
+      appBar: const SimpleTopBar(
+        title: 'My Memories',
+        titleUrdu: 'میری یادیں',
+      ),
       body: SafeArea(
         top: false,
         child: memories.isEmpty
             ? Center(
-                child: Text(
+                child: BilingualLine(
                   'No memories added yet.',
+                  'ابھی تک کوئی یاد شامل نہیں کی گئی۔',
+                  wrap: true,
+                  maxLines: 2,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               )
@@ -80,9 +91,16 @@ class _PatientMemoryPageState extends State<PatientMemoryPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(m.name, style: Theme.of(context).textTheme.titleLarge),
+                              // Caregiver-entered name/relation — not translated.
+                              Text(m.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleLarge),
                               const SizedBox(height: 4),
-                              Text(m.relation, style: Theme.of(context).textTheme.bodyMedium),
+                              Text(m.relation,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodyMedium),
                             ],
                           ),
                         ),

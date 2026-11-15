@@ -6,6 +6,8 @@
 //  - Wires notification taps / full-screen-intent launches to open
 //    RoutineAlarmScreen with the correct task, both while the app is
 //    already running and on a cold start.
+//  - Loads the saved language preference (defaults to English) and makes
+//    it available app-wide via LangPreferenceScope.
 
 import 'package:flutter/material.dart';
 import 'package:fyp_revised/splash_screen.dart';
@@ -24,6 +26,8 @@ import 'package:fyp_revised/services/safe_zone_background_service.dart';
 import 'package:fyp_revised/services/face_recognition_service.dart';
 import 'package:fyp_revised/screens/patient/routine_alarm_screen.dart';
 import 'firebase_options.dart';
+import 'core/lang_text_scale.dart';
+import 'core/lang_preference_repository.dart';
 
 RoutineTaskModel? _findTask(String patientId, String taskId) {
   final tasks = PatientDataService.getRoutineTasks(patientId);
@@ -37,6 +41,8 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
+
+  final initialLang = await LangPreferenceRepository.loadInitial();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,);
   await Hive.initFlutter();
@@ -82,7 +88,12 @@ void main() async{
     launchTask = _findTask(patientId, taskId);
   }
 
-  runApp(MemoryCareApp(launchTask: launchTask));
+  runApp(
+    LangPreferenceScope(
+      notifier: LangPreference(initialLang),
+      child: MemoryCareApp(launchTask: launchTask),
+    ),
+  );
 }
 
 class MemoryCareApp extends StatelessWidget {

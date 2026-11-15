@@ -7,6 +7,19 @@
 // persistent background service (real alerting, survives app close),
 // and shows an "Always permission" warning banner if only "While Using"
 // was granted.
+//
+// Language: top bar, every status/error message, the permission banner,
+// "You are safe/currently at" labels, the current-time card, the Call
+// Caregiver button, and its placeholder dialog are all bilingual. The
+// safe zone's own name (caregiver-entered) is left as-is; weekday names
+// in the time readout now have Urdu equivalents alongside the numeric
+// time.
+//
+// CHANGE FROM YOUR VERSION: `_error` was a pre-built English string
+// stored in state. Since a bilingual message needs both languages, this
+// is now a plain `bool _hasError` flag instead, and the actual bilingual
+// text is built directly in build() — same trigger condition, just no
+// longer baking a single-language string in ahead of time.
 
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -19,6 +32,11 @@ import '../../models/safe_zone_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/safe_zone_location_service.dart';
 import '../../services/safe_zone_background_service.dart';
+import '../../core/lang_text_scale.dart';
+
+const _weekdaysUrdu = [
+  'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ', 'اتوار'
+];
 
 class WhereAmIPage extends StatefulWidget {
   const WhereAmIPage({super.key});
@@ -35,7 +53,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
   bool _permissionDenied = false;
   bool _alwaysGranted = true; // assume true until checked, to avoid a flash
   bool _noProfile = false;
-  String? _error;
+  bool _hasError = false;
   bool _loading = true;
   final MapController _mapController = MapController();
 
@@ -111,8 +129,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = 'Something went wrong setting up location tracking. '
-              'Please try reopening this page.';
+          _hasError = true;
         });
       }
     }
@@ -129,20 +146,34 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Where Am I'),
+      appBar: const SimpleTopBar(
+        title: 'Where Am I',
+        titleUrdu: 'میں کہاں ہوں',
+      ),
       body: SafeArea(
         top: false,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
-                ? _buildMessage(context, _error!, icon: Icons.error_outline_rounded)
+            : _hasError
+                ? _buildMessage(
+                    context,
+                    'Something went wrong setting up location tracking. '
+                        'Please try reopening this page.',
+                    'مقام کی نگرانی ترتیب دیتے وقت کچھ غلط ہو گیا۔ براہ کرم یہ صفحہ دوبارہ کھولنے کی کوشش کریں۔',
+                    icon: Icons.error_outline_rounded,
+                  )
                 : _noProfile
-                ? _buildMessage(context, 'No patient profile found on this device.')
-                : _permissionDenied
+                ? _buildMessage(
+                    context,
+                    'No patient profile found on this device.',
+                    'اس ڈیوائس پر مریض کی کوئی پروفائل نہیں ملی۔',
+                  )
+                    : _permissionDenied
                     ? _buildMessage(
                         context,
                         'Location access is needed for this feature to work. '
-                        'Please enable it in your phone\'s Settings.',
+                            'Please enable it in your phone\'s Settings.',
+                        'اس خصوصیت کے کام کرنے کے لیے مقام تک رسائی درکار ہے۔ براہ کرم اسے اپنے فون کی سیٹنگز میں فعال کریں۔',
                         icon: Icons.location_off_rounded,
                       )
                     : _buildContent(context),
@@ -150,7 +181,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
     );
   }
 
-  Widget _buildMessage(BuildContext context, String message,
+  Widget _buildMessage(BuildContext context, String messageEn, String messageUr,
       {IconData icon = Icons.info_outline_rounded}) {
     return Padding(
       padding: const EdgeInsets.all(24),
@@ -159,7 +190,14 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
         children: [
           Icon(icon, size: 48, color: AppColors.caregiver),
           const SizedBox(height: 16),
-          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
+          BilingualLine(
+            messageEn,
+            messageUr,
+            textAlign: TextAlign.center,
+            wrap: true,
+            maxLines: 4,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
         ],
       ),
     );
@@ -182,6 +220,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
           if (!_alwaysGranted) ...[
             AppListCard(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const IconBadge(
                     icon: Icons.warning_amber_rounded,
@@ -193,14 +232,20 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        BilingualLine(
                           'Location access is limited to "While Using the App."',
+                          'مقام تک رسائی صرف "ایپ استعمال کرتے وقت" تک محدود ہے۔',
+                          wrap: true,
+                          maxLines: 2,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
+                        const SizedBox(height: 6),
+                        BilingualLine(
                           'Alerts won\'t work while the app is closed or the '
-                          'screen is off. Tap below to allow it all the time.',
+                              'screen is off. Tap below to allow it all the time.',
+                          'ایپ بند ہونے یا اسکرین آف ہونے پر الرٹ کام نہیں کریں گے۔ ہر وقت اجازت دینے کے لیے نیچے تھپتھپائیں۔',
+                          wrap: true,
+                          maxLines: 3,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -213,7 +258,8 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
             OutlinedButton.icon(
               onPressed: () => Geolocator.openAppSettings(),
               icon: const Icon(Icons.settings_rounded),
-              label: const Text('Open Location Settings'),
+              label: const BilingualLine('Open Location Settings', 'مقام کی سیٹنگز کھولیں',
+                  wrap: true, maxLines: 2),
             ),
             const SizedBox(height: 20),
           ],
@@ -264,15 +310,26 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
           ),
           const SizedBox(height: 24),
 
-          Text(
+          BilingualLine(
             currentZone != null ? 'You are safe at:' : 'You are currently at:',
+            currentZone != null ? 'آپ محفوظ ہیں یہاں:' : 'آپ اس وقت یہاں ہیں:',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 6),
-          Text(
-            currentZone?.name ?? 'Outside your safe zones',
-            style: Theme.of(context).textTheme.headlineLarge,
-          ),
+          // Zone's own name (caregiver-entered) or the fixed fallback
+          // phrase — only the fallback is translated.
+          currentZone != null
+              ? Text(currentZone.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineLarge)
+              : BilingualLine(
+                  'Outside your safe zones',
+                  'آپ کے محفوظ علاقوں سے باہر',
+                  wrap: true,
+                  maxLines: 2,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
 
           const SizedBox(height: 24),
           AppListCard(
@@ -287,9 +344,16 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('It is currently', style: Theme.of(context).textTheme.bodyMedium),
+                      const BilingualLine('It is currently', 'ابھی وقت ہے',
+                          style: TextStyle(fontSize: 14)),
                       const SizedBox(height: 2),
-                      Text(_formattedNow(), style: Theme.of(context).textTheme.titleMedium),
+                      BilingualLine(
+                        _formattedNow(),
+                        _formattedNowUrdu(),
+                        wrap: true,
+                        maxLines: 1,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ],
                   ),
                 ),
@@ -300,6 +364,7 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
 
           BigPrimaryButton(
             label: 'Call Caregiver',
+            labelUrdu: 'نگہداشت کنندہ کو کال کریں',
             icon: Icons.phone_rounded,
             color: AppColors.caregiver,
             onTap: () {
@@ -307,10 +372,18 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
                 context: context,
                 builder: (_) => AlertDialog(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  title: const Text('Calling…'),
-                  content: const Text('This is a UI placeholder — no call is actually placed.'),
+                  title: const BilingualLine('Calling…', 'کال ہو رہی ہے…',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  content: const BilingualLine(
+                    'This is a UI placeholder — no call is actually placed.',
+                    'یہ صرف ایک نمائشی صفحہ ہے — کوئی حقیقی کال نہیں کی جا رہی۔',
+                    wrap: true,
+                    maxLines: 2,
+                  ),
                   actions: [
-                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const BilingualLine('Close', 'بند کریں')),
                   ],
                 ),
               );
@@ -330,5 +403,13 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
     final period = now.hour >= 12 ? 'PM' : 'AM';
     final minute = now.minute.toString().padLeft(2, '0');
     return '$hour12:$minute $period · ${days[now.weekday - 1]}';
+  }
+
+  String _formattedNowUrdu() {
+    final now = DateTime.now();
+    final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
+    final period = now.hour >= 12 ? 'PM' : 'AM';
+    final minute = now.minute.toString().padLeft(2, '0');
+    return '$hour12:$minute $period · ${_weekdaysUrdu[now.weekday - 1]}';
   }
 }

@@ -6,6 +6,12 @@
 //  - Save Item -> builds a CalmingItemModel with the resolved patientId
 //    and writes it to Hive via PatientDataService.
 //
+// Language: section headers, upload-box status text, breathing pattern
+// labels, and the save button are now bilingual (English above Urdu,
+// preferred one bigger). Type chips and hint text are kept English-only
+// — ChoiceChip's compact pill shape doesn't have room for a second line
+// without risking clipping.
+//
 // NEW DEPENDENCY (add to pubspec.yaml): file_picker
 
 import 'package:file_picker/file_picker.dart';
@@ -15,6 +21,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../models/calming_item_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../core/lang_text_scale.dart';
 
 class CaregiverAddCalmingPage extends StatefulWidget {
   const CaregiverAddCalmingPage({super.key});
@@ -100,7 +107,10 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Add Calming Item'),
+      appBar: const SimpleTopBar(
+        title: 'Add Calming Item',
+        titleUrdu: 'آرام دہ چیز شامل کریں',
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -108,7 +118,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Type', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Type', 'قسم', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
@@ -136,7 +146,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
               ),
               const SizedBox(height: 22),
 
-              Text('Title', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Title', 'عنوان', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: titleController,
@@ -149,7 +159,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
               const SizedBox(height: 18),
 
               if (selectedType != 'Breathing Exercise') ...[
-                Text('Upload File', style: Theme.of(context).textTheme.titleMedium),
+                const BilingualLine('Upload File', 'فائل اپ لوڈ کریں', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: _pickFile,
@@ -169,8 +179,12 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                           size: 32,
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        BilingualLine(
                           fileAdded ? 'Audio file added' : 'Tap to upload audio file',
+                          fileAdded ? 'آڈیو فائل شامل ہو گئی' : 'آڈیو فائل اپ لوڈ کرنے کے لیے تھپتھپائیں',
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          wrap: true,
                           style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
                         ),
                       ],
@@ -179,24 +193,24 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                 ),
                 const SizedBox(height: 18),
               ] else ...[
-                Text('Breathing Pattern', style: Theme.of(context).textTheme.titleMedium),
+                const BilingualLine('Breathing Pattern', 'سانس کا انداز', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 AppListCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
-                      _BreathRow(label: 'Breathe In', seconds: '4 sec'),
+                      _BreathRow(label: 'Breathe In', labelUrdu: 'سانس اندر لیں', seconds: '4 sec', secondsUrdu: '4 سیکنڈ'),
                       SizedBox(height: 10),
-                      _BreathRow(label: 'Hold', seconds: '4 sec'),
+                      _BreathRow(label: 'Hold', labelUrdu: 'روکیں', seconds: '4 sec', secondsUrdu: '4 سیکنڈ'),
                       SizedBox(height: 10),
-                      _BreathRow(label: 'Breathe Out', seconds: '4 sec'),
+                      _BreathRow(label: 'Breathe Out', labelUrdu: 'سانس باہر نکالیں', seconds: '4 sec', secondsUrdu: '4 سیکنڈ'),
                     ],
                   ),
                 ),
                 const SizedBox(height: 18),
               ],
 
-              Text('Duration (minutes)', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Duration (minutes)', 'دورانیہ (منٹ)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: durationController,
@@ -207,6 +221,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
               const SizedBox(height: 30),
               BigPrimaryButton(
                 label: _isSaving ? 'Saving…' : 'Save Item',
+                labelUrdu: _isSaving ? 'محفوظ ہو رہا ہے…' : 'آئٹم محفوظ کریں',
                 icon: Icons.check_rounded,
                 color: AppColors.success,
                 onTap: _isSaving ? () {} : _saveItem,
@@ -221,16 +236,28 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
 
 class _BreathRow extends StatelessWidget {
   final String label;
+  final String labelUrdu;
   final String seconds;
-  const _BreathRow({required this.label, required this.seconds});
+  final String secondsUrdu;
+  const _BreathRow({
+    required this.label,
+    required this.labelUrdu,
+    required this.seconds,
+    required this.secondsUrdu,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: Theme.of(context).textTheme.bodyLarge),
-        Text(seconds, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success)),
+        BilingualLine(label, labelUrdu, style: Theme.of(context).textTheme.bodyLarge),
+        BilingualLine(
+          seconds,
+          secondsUrdu,
+          textAlign: TextAlign.end,
+          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
+        ),
       ],
     );
   }

@@ -14,6 +14,11 @@
 //    play one.
 //
 // NEW DEPENDENCY (add to pubspec.yaml): audioplayers
+//
+// Language: the "About" label, the "no description yet" placeholder, and
+// the play-description button are bilingual. The memory's own name,
+// relation, and description are the caregiver's free-text entries and
+// are left as-is.
 
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
@@ -21,6 +26,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/memory_model.dart';
+import '../../core/lang_text_scale.dart';
 
 /// Patient-facing detail view for a single memory: big photo, simple
 /// description text, and a big "Play Description" button that plays the
@@ -79,6 +85,7 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
     final memory = widget.memory;
 
     return Scaffold(
+      // Memory's own name — not translated.
       appBar: SimpleTopBar(title: memory.name),
       body: SafeArea(
         top: false,
@@ -101,23 +108,35 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
                     : Icon(Icons.image_rounded, size: 110, color: widget.color),
               ),
               const SizedBox(height: 22),
-              Text(memory.name, style: Theme.of(context).textTheme.headlineMedium),
+              // Caregiver-entered name/relation — not translated.
+              Text(memory.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 6),
-              Text(memory.relation, style: Theme.of(context).textTheme.bodyLarge),
+              Text(memory.relation,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyLarge),
               const SizedBox(height: 20),
 
               AppListCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('About', style: Theme.of(context).textTheme.titleMedium),
+                    const BilingualLine('About', 'تعارف',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
-                    Text(
-                      memory.description.isNotEmpty
-                          ? memory.description
-                          : 'No description added yet.',
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
+                    memory.description.isNotEmpty
+                        // Caregiver's real description — not translated.
+                        ? Text(memory.description, style: Theme.of(context).textTheme.bodyLarge)
+                        : BilingualLine(
+                            'No description added yet.',
+                            'ابھی تک کوئی تفصیل شامل نہیں کی گئی۔',
+                            wrap: true,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
                   ],
                 ),
               ),
@@ -127,6 +146,9 @@ class _PatientMemoryDetailPageState extends State<PatientMemoryDetailPage> {
                 label: !_hasVoiceNote
                     ? 'No Voice Recording'
                     : (isPlaying ? 'Playing…' : 'Play Description'),
+                labelUrdu: !_hasVoiceNote
+                    ? 'کوئی صوتی ریکارڈنگ نہیں'
+                    : (isPlaying ? 'چل رہا ہے…' : 'تفصیل چلائیں'),
                 icon: !_hasVoiceNote
                     ? Icons.mic_off_rounded
                     : (isPlaying ? Icons.pause_rounded : Icons.volume_up_rounded),

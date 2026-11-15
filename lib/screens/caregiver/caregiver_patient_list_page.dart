@@ -1,9 +1,5 @@
 // Place this file at: lib/screens/caregiver/caregiver_patient_list_page.dart
 //
-// New screen (didn't exist before), styled to match your existing
-// caregiver list pages (calming/memory/routine): SimpleTopBar,
-// AppListCard, IconBadge, FloatingActionButton.extended.
-//
 // Lets the caregiver:
 //  - View all registered patients (Firestore, source of truth).
 //  - See which one is this device's active patient.
@@ -14,11 +10,15 @@
 //  - Edit a patient (reuses PatientRegistrationPage, pre-filled).
 //  - Delete a patient (Firestore + all local data for that patient).
 //
-// CHANGE: _load() now wraps the Firestore call in try/catch/finally.
-// Previously, if getAllPatients() threw anything (network error, expired
-// auth token, permission-denied, etc.), _loading never got reset to
-// false and the screen was stuck on the spinner forever with no
-// indication why. Now it always stops loading and surfaces the error.
+// _load() wraps the Firestore call in try/catch/finally so a failure
+// always stops the spinner and surfaces a readable error instead of
+// hanging forever.
+//
+// Language: top bar, empty/limit states, the "Active" badge, both
+// confirmation dialogs, and the error-retry view are bilingual.
+// Patient names/relationships are the caregiver's own data and are left
+// as-is. SnackBar messages and the raw Firestore error text stay
+// English-only (transient, narrow toast — not worth the overflow risk).
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -29,6 +29,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../models/patient_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../core/lang_text_scale.dart';
 import '../patient/patient_registration_page.dart';
 
 class CaregiverPatientListPage extends StatefulWidget {
@@ -170,17 +171,24 @@ class _CaregiverPatientListPageState extends State<CaregiverPatientListPage> {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Delete Patient?'),
-        content: Text('This removes $name and all their data (memories, routines, '
-            'calming items) from this app. This cannot be undone.'),
+        title: const BilingualLine('Delete Patient?', 'مریض حذف کریں؟',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        content: BilingualLine(
+          'This removes $name and all their data (memories, routines, '
+              'calming items) from this app. This cannot be undone.',
+          '$name اور ان کا تمام ڈیٹا (یادیں، روٹینز، پرسکون اشیاء) اس ایپ سے حذف ہو جائے گا۔ اسے واپس نہیں لایا جا سکتا۔',
+          wrap: true,
+          maxLines: 4,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const BilingualLine('Cancel', 'منسوخ کریں'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.danger)),
+            child: const BilingualLine('Delete', 'حذف کریں',
+                style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -206,7 +214,10 @@ class _CaregiverPatientListPageState extends State<CaregiverPatientListPage> {
     final atLimit = _patients.length >= PatientLookupService.maxPatientsPerCaregiver;
 
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'My Patients'),
+      appBar: const SimpleTopBar(
+        title: 'My Patients',
+        titleUrdu: 'میرے مریض',
+      ),
       floatingActionButton: atLimit
           ? null
           : FloatingActionButton.extended(
@@ -232,18 +243,27 @@ class _CaregiverPatientListPageState extends State<CaregiverPatientListPage> {
                         color: AppColors.accentLight,
                         borderRadius: BorderRadius.circular(AppRadius.card),
                       ),
-                      child: Text(
+                      child: BilingualLine(
                         'Maximum of ${PatientLookupService.maxPatientsPerCaregiver} patients reached.',
+                        '${PatientLookupService.maxPatientsPerCaregiver} مریضوں کی زیادہ سے زیادہ حد مکمل ہو چکی۔',
+                        wrap: true,
+                        maxLines: 2,
                         style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.accent),
                       ),
                     ),
                   Expanded(
                     child: _patients.isEmpty
                         ? Center(
-                            child: Text(
-                              'No patients added yet.\nTap "Add Patient" to get started.',
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodyLarge,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: BilingualLine(
+                                'No patients added yet.\nTap "Add Patient" to get started.',
+                                'ابھی تک کوئی مریض شامل نہیں کیا گیا۔\nشروع کرنے کے لیے "مریض شامل کریں" پر تھپتھپائیں۔',
+                                textAlign: TextAlign.center,
+                                wrap: true,
+                                maxLines: 3,
+                                style: Theme.of(context).textTheme.bodyLarge,
+                              ),
                             ),
                           )
                         : ListView.separated(
@@ -273,7 +293,12 @@ class _CaregiverPatientListPageState extends State<CaregiverPatientListPage> {
                                         children: [
                                           Row(
                                             children: [
-                                              Text(name, style: Theme.of(context).textTheme.titleMedium),
+                                              Flexible(
+                                                child: Text(name,
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: Theme.of(context).textTheme.titleMedium),
+                                              ),
                                               if (isActive) ...[
                                                 const SizedBox(width: 8),
                                                 Container(
@@ -282,18 +307,24 @@ class _CaregiverPatientListPageState extends State<CaregiverPatientListPage> {
                                                     color: AppColors.successLight,
                                                     borderRadius: BorderRadius.circular(AppRadius.chip),
                                                   ),
-                                                  child: const Text('Active',
-                                                      style: TextStyle(
-                                                          fontSize: 11,
-                                                          fontWeight: FontWeight.w700,
-                                                          color: AppColors.success)),
+                                                  child: const BilingualLine(
+                                                    'Active',
+                                                    'فعال',
+                                                    style: TextStyle(
+                                                        fontSize: 11,
+                                                        fontWeight: FontWeight.w700,
+                                                        color: AppColors.success),
+                                                  ),
                                                 ),
                                               ],
                                             ],
                                           ),
                                           if (relation.isNotEmpty) ...[
                                             const SizedBox(height: 4),
-                                            Text(relation, style: Theme.of(context).textTheme.bodyMedium),
+                                            Text(relation,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context).textTheme.bodyMedium),
                                           ],
                                         ],
                                       ),
@@ -327,12 +358,14 @@ class _CaregiverPatientListPageState extends State<CaregiverPatientListPage> {
           children: [
             const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.danger),
             const SizedBox(height: 16),
+            // Kept English-only: this is the raw/mapped Firestore error
+            // text, not a fixed UI label.
             Text(_error!, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: _load,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try Again'),
+              label: const BilingualLine('Try Again', 'دوبارہ کوشش کریں'),
             ),
           ],
         ),

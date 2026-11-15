@@ -8,6 +8,12 @@
 //  - Category -> icon/color mapping now comes from a shared lookup table
 //    (matching the categories defined in CaregiverAddRoutinePage) instead
 //    of being baked into hardcoded dummy tasks.
+//
+// Language: top bar title and the notification on/off row are bilingual.
+// The task title (caregiver-entered) and the time/category subtitle
+// line are left English-only — category names would need a translation
+// lookup, and this line already carries a middot-separated dynamic
+// value where a second full line risks visual clutter in a dense list.
 
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
@@ -16,6 +22,7 @@ import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../services/routine_notification_service.dart';
+import '../../core/lang_text_scale.dart';
 import 'caregiver_add_routine_page.dart';
 
 const _categoryStyles = {
@@ -74,7 +81,10 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Routine Page'),
+      appBar: const SimpleTopBar(
+        title: 'Routine Page',
+        titleUrdu: 'روٹین کا صفحہ',
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addTask,
         backgroundColor: AppColors.accent,
@@ -102,12 +112,18 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(t.title, style: Theme.of(context).textTheme.titleMedium),
+                              Text(t.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium),
                               const SizedBox(height: 4),
                               Text('${t.formattedTime} · ${t.category}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context).textTheme.bodyMedium),
                               const SizedBox(height: 6),
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     t.notifyEnabled
@@ -117,9 +133,12 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
                                     color: t.notifyEnabled ? AppColors.success : AppColors.textSecondary,
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    t.notifyEnabled ? 'Notification on' : 'Notification off',
-                                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                  Flexible(
+                                    child: BilingualLine(
+                                      t.notifyEnabled ? 'Notification on' : 'Notification off',
+                                      t.notifyEnabled ? 'اطلاع آن ہے' : 'اطلاع بند ہے',
+                                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                    ),
                                   ),
                                 ],
                               ),

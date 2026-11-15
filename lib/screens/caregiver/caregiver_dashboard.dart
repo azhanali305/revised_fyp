@@ -17,6 +17,11 @@
 //    or showing stale data.
 //  - Quick stats, Patient Profile dialog, and Manage tiles all now key
 //    off the active patient.
+//
+// Language: greeting, stat labels, section header, all 6 Manage tile
+// labels, the sign-out dialog, and the Patient Profile dialog are now
+// bilingual. Caregiver/patient names are the user's own data and are
+// left as-is.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -26,6 +31,7 @@ import '../../widgets/big_action_tile.dart';
 import '../../firebase_files/auth_service.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
+import '../../core/lang_text_scale.dart';
 import 'caregiver_memory_page.dart';
 import 'caregiver_calming_page.dart';
 import 'caregiver_routine_page.dart';
@@ -129,22 +135,42 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Relationship: ${patient['relationshipWithCaregiver'] ?? '-'}'),
-            Text('Gender: ${patient['gender'] ?? '-'}'),
-            Text('Preferred language: ${patient['preferredLanguage'] ?? '-'}'),
-            Text(
-              'Emergency contact: ${patient['emergencyContactName'] ?? '-'} '
-              '(${patient['emergencyContactPhone'] ?? '-'})',
+            _profileRow('Relationship', 'رشتہ', '${patient['relationshipWithCaregiver'] ?? '-'}'),
+            const SizedBox(height: 6),
+            _profileRow('Gender', 'جنس', '${patient['gender'] ?? '-'}'),
+            const SizedBox(height: 6),
+            _profileRow('Preferred language', 'ترجیحی زبان', '${patient['preferredLanguage'] ?? '-'}'),
+            const SizedBox(height: 6),
+            _profileRow(
+              'Emergency contact',
+              'ہنگامی رابطہ',
+              '${patient['emergencyContactName'] ?? '-'} '
+                  '(${patient['emergencyContactPhone'] ?? '-'})',
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: const BilingualLine('Close', 'بند کریں'),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _profileRow(String labelEn, String labelUr, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 130,
+          child: BilingualLine(labelEn, labelUr,
+              wrap: true, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(child: Text(value)),
+      ],
     );
   }
 
@@ -164,16 +190,23 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Sign Out?'),
-        content: const Text('Are you sure you want to sign out?'),
+        title: const BilingualLine('Sign Out?', 'سائن آؤٹ کریں؟',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        content: const BilingualLine(
+          'Are you sure you want to sign out?',
+          'کیا آپ واقعی سائن آؤٹ کرنا چاہتے ہیں؟',
+          wrap: true,
+          maxLines: 2,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const BilingualLine('Cancel', 'منسوخ کریں'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sign Out', style: TextStyle(color: AppColors.danger)),
+            child: const BilingualLine('Sign Out', 'سائن آؤٹ',
+                style: TextStyle(color: AppColors.danger)),
           ),
         ],
       ),
@@ -243,11 +276,16 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Hello, $greetingName',
+                        BilingualLine('Hello, $greetingName', 'ہیلو، $greetingName',
                             style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 4),
-                        Text('Caring for $patientName',
-                            style: Theme.of(context).textTheme.bodyMedium),
+                        BilingualLine(
+                          'Caring for $patientName',
+                          '$patientName کی دیکھ بھال کر رہے ہیں',
+                          wrap: true,
+                          maxLines: 2,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                       ],
                     ),
                   ),
@@ -258,22 +296,59 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
               // Quick stats
               Row(
                 children: [
-                  Expanded(child: _StatCard(label: 'Memories', value: '$_memoriesCount', icon: Icons.photo_album_rounded, color: AppColors.primary, background: AppColors.primaryLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Memories',
+                      labelUrdu: 'یادیں',
+                      value: '$_memoriesCount',
+                      icon: Icons.photo_album_rounded,
+                      color: AppColors.primary,
+                      background: AppColors.primaryLight,
+                    ),
+                  ),
                   const SizedBox(width: 14),
-                  Expanded(child: _StatCard(label: "Today's Tasks", value: '$_tasksCount', icon: Icons.checklist_rounded, color: AppColors.accent, background: AppColors.accentLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: "Today's Tasks",
+                      labelUrdu: 'آج کے کام',
+                      value: '$_tasksCount',
+                      icon: Icons.checklist_rounded,
+                      color: AppColors.accent,
+                      background: AppColors.accentLight,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(child: _StatCard(label: 'Calming Items', value: '$_calmingCount', icon: Icons.self_improvement_rounded, color: AppColors.success, background: AppColors.successLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Calming Items',
+                      labelUrdu: 'پرسکون اشیاء',
+                      value: '$_calmingCount',
+                      icon: Icons.self_improvement_rounded,
+                      color: AppColors.success,
+                      background: AppColors.successLight,
+                    ),
+                  ),
                   const SizedBox(width: 14),
-                  Expanded(child: _StatCard(label: 'Completed Today', value: '$_tasksDoneCount/$_tasksCount', icon: Icons.emoji_events_rounded, color: AppColors.caregiver, background: AppColors.caregiverLight)),
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Completed Today',
+                      labelUrdu: 'آج مکمل شدہ',
+                      value: '$_tasksDoneCount/$_tasksCount',
+                      icon: Icons.emoji_events_rounded,
+                      color: AppColors.caregiver,
+                      background: AppColors.caregiverLight,
+                    ),
+                  ),
                 ],
               ),
 
               const SizedBox(height: 28),
-              Text('Manage', style: Theme.of(context).textTheme.titleLarge),
+              const BilingualLine('Manage', 'انتظام کریں',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
               const SizedBox(height: 16),
 
               GridView.count(
@@ -282,11 +357,12 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 16,
-                childAspectRatio: 1.05,
+                childAspectRatio: 0.95,
                 children: [
                   BigActionTile(
                     icon: Icons.people_alt_rounded,
                     label: 'My Patients',
+                    labelUrdu: 'میرے مریض',
                     color: AppColors.caregiver,
                     background: AppColors.caregiverLight,
                     onTap: () async {
@@ -298,6 +374,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   BigActionTile(
                     icon: Icons.photo_album_rounded,
                     label: 'Memory Page',
+                    labelUrdu: 'یادوں کا صفحہ',
                     color: AppColors.primary,
                     background: AppColors.primaryLight,
                     onTap: () => _openManagePage(const CaregiverMemoryPage()),
@@ -305,6 +382,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   BigActionTile(
                     icon: Icons.self_improvement_rounded,
                     label: 'Calming Page',
+                    labelUrdu: 'آرام دہ صفحہ',
                     color: AppColors.success,
                     background: AppColors.successLight,
                     onTap: () => _openManagePage(const CaregiverCalmingPage()),
@@ -312,6 +390,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   BigActionTile(
                     icon: Icons.checklist_rounded,
                     label: 'Routine Page',
+                    labelUrdu: 'روٹین کا صفحہ',
                     color: AppColors.accent,
                     background: AppColors.accentLight,
                     onTap: () => _openManagePage(const CaregiverRoutinePage()),
@@ -319,6 +398,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   BigActionTile(
                     icon: Icons.person_rounded,
                     label: 'Patient Profile',
+                    labelUrdu: 'مریض کی پروفائل',
                     color: AppColors.caregiver,
                     background: AppColors.caregiverLight,
                     onTap: _showPatientProfile,
@@ -326,6 +406,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                   BigActionTile(
                     icon: Icons.shield_rounded,
                     label: 'Safe Zone',
+                    labelUrdu: 'محفوظ علاقہ',
                     color: AppColors.danger,
                     background: AppColors.dangerLight,
                     onTap: () => _openManagePage(const CaregiverSafeZonePage()),
@@ -342,6 +423,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
 
 class _StatCard extends StatelessWidget {
   final String label;
+  final String labelUrdu;
   final String value;
   final IconData icon;
   final Color color;
@@ -349,6 +431,7 @@ class _StatCard extends StatelessWidget {
 
   const _StatCard({
     required this.label,
+    required this.labelUrdu,
     required this.value,
     required this.icon,
     required this.color,
@@ -369,9 +452,12 @@ class _StatCard extends StatelessWidget {
         children: [
           IconBadge(icon: icon, color: color, background: background, size: 44),
           const SizedBox(height: 12),
-          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+          Text(value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           const SizedBox(height: 2),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          BilingualLine(label, labelUrdu, wrap: true, maxLines: 2, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
     );

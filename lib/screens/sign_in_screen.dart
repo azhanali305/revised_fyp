@@ -1,9 +1,15 @@
 // Place this file at:
 // lib/screens/sign_in_screen.dart
+//
+// Language: app bar title, field labels, and the submit button are
+// bilingual. Hints, validation errors, and the sign-in-failed SnackBar
+// stay English-only — same reasoning as caregiver_registration_page.dart
+// (tight, single-line spaces; transient toast).
 
 import "package:flutter/material.dart";
 import "package:fyp_revised/firebase_files/auth_service.dart";
 import "package:fyp_revised/screens/caregiver/caregiver_dashboard.dart";
+import "package:fyp_revised/core/lang_text_scale.dart";
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -73,7 +79,11 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Sign In"),
+        title: const BilingualLine(
+          "Sign In",
+          "سائن ان کریں",
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
 
         // Back button
         leading: IconButton(
@@ -109,14 +119,14 @@ class _SignInScreenState extends State<SignInScreen> {
                 keyboardType:
                     TextInputType.emailAddress,
                 decoration:
-                    const InputDecoration(
-                  labelText: 'Email',
+                    InputDecoration(
+                  label: const BilingualLine('Email', 'ای میل'),
                   hintText:
                       'example@gmail.com',
                   prefixIcon:
-                      Icon(Icons.email),
+                      const Icon(Icons.email),
                   border:
-                      OutlineInputBorder(),
+                      const OutlineInputBorder(),
                 ),
               ),
 
@@ -135,12 +145,12 @@ class _SignInScreenState extends State<SignInScreen> {
                 },
                 obscureText: true,
                 decoration:
-                    const InputDecoration(
-                  labelText: "Password",
+                    InputDecoration(
+                  label: const BilingualLine("Password", "پاس ورڈ"),
                   prefixIcon:
-                      Icon(Icons.lock),
+                      const Icon(Icons.lock),
                   border:
-                      OutlineInputBorder(),
+                      const OutlineInputBorder(),
                 ),
               ),
 
@@ -166,8 +176,10 @@ class _SignInScreenState extends State<SignInScreen> {
                               strokeWidth: 2.5,
                             ),
                           )
-                        : const Text(
+                        : const BilingualLine(
                             "Log In",
+                            "لاگ ان کریں",
+                            textAlign: TextAlign.center,
                           ),
                   ),
                 ),

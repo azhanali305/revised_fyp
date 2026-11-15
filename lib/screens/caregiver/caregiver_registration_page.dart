@@ -1,4 +1,13 @@
 // Place this file at: lib/screens/caregiver/caregiver_registration_page.dart
+//
+// Language: app bar title, field labels, and buttons are bilingual.
+// The typed-in values (name, email, phone, DOB, passwords) and all
+// validation error messages are kept English-only — validators render
+// in a tight space directly under the field, where a second line is
+// the most likely place to actually clip on a small screen. Since this
+// screen runs before any language preference exists (LangPreference
+// defaults to English until Patient Registration sets it), fields still
+// render correctly either way — Urdu labels just start out smaller.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +16,7 @@ import 'package:fyp_revised/firebase_files/auth_service.dart';
 import 'package:fyp_revised/models/caregiver_model.dart';
 import 'package:fyp_revised/screens/caregiver/caregiver_dashboard.dart';
 import 'package:fyp_revised/screens/sign_in_screen.dart';
+import 'package:fyp_revised/core/lang_text_scale.dart';
 
 class CaregiverRegistrationPage extends StatefulWidget {
  const CaregiverRegistrationPage({super.key});
@@ -138,7 +148,11 @@ class _CaregiverRegistrationPageState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Caregiver Registration"),
+        title: const BilingualLine(
+          "Caregiver Registration",
+          "نگہداشت کنندہ کی رجسٹریشن",
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -155,10 +169,10 @@ class _CaregiverRegistrationPageState
                     // they're typed, not just at submit time.
                     FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z ]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: "Full Name",
-                    prefixIcon: Icon(Icons.person),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Full Name", "پورا نام"),
+                    prefixIcon: const Icon(Icons.person),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -176,10 +190,10 @@ class _CaregiverRegistrationPageState
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: "Email",
-                    prefixIcon: Icon(Icons.email),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Email", "ای میل"),
+                    prefixIcon: const Icon(Icons.email),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) =>
                       value!.isEmpty ? "Enter email" : null,
@@ -194,10 +208,10 @@ class _CaregiverRegistrationPageState
                     // Digits and a leading '+' only.
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
                   ],
-                  decoration: const InputDecoration(
-                    labelText: "Phone Number",
-                    prefixIcon: Icon(Icons.phone),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Phone Number", "فون نمبر"),
+                    prefixIcon: const Icon(Icons.phone),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -216,10 +230,10 @@ class _CaregiverRegistrationPageState
                   controller: _dobController,
                   readOnly: true,
                   onTap: _selectDate,
-                  decoration: const InputDecoration(
-                    labelText: "Date of Birth",
-                    prefixIcon: Icon(Icons.calendar_today),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Date of Birth", "تاریخ پیدائش"),
+                    prefixIcon: const Icon(Icons.calendar_today),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (_selectedDate == null) {
@@ -240,7 +254,7 @@ class _CaregiverRegistrationPageState
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    labelText: "Password",
+                    label: const BilingualLine("Password", "پاس ورڈ"),
                     prefixIcon: const Icon(Icons.lock),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -270,7 +284,7 @@ class _CaregiverRegistrationPageState
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
                   decoration: InputDecoration(
-                    labelText: "Confirm Password",
+                    label: const BilingualLine("Confirm Password", "پاس ورڈ کی تصدیق کریں"),
                     prefixIcon: const Icon(Icons.lock_outline),
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
@@ -299,7 +313,7 @@ class _CaregiverRegistrationPageState
 
                 SizedBox(
                   width: double.infinity,
-                  height: 55,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _handleRegister,
                     child: _isSubmitting
@@ -311,8 +325,10 @@ class _CaregiverRegistrationPageState
                               color: Colors.white,
                             ),
                           )
-                        : const Text(
+                        : const BilingualLine(
                             "Register",
+                            "رجسٹر کریں",
+                            textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 18),
                           ),
                   ),
@@ -327,7 +343,13 @@ class _CaregiverRegistrationPageState
                             context,
                             MaterialPageRoute(builder: (_) => const SignInScreen()),
                           ),
-                  child: const Text("Already have an account? Sign In"),
+                  child: const BilingualLine(
+                    "Already have an account? Sign In",
+                    "پہلے سے اکاؤنٹ ہے؟ سائن ان کریں",
+                    textAlign: TextAlign.center,
+                    wrap: true,
+                    maxLines: 2,
+                  ),
                 ),
               ],
             ),

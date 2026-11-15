@@ -18,6 +18,13 @@
 // PLATFORM SETUP NEEDED (not included — I don't have these files):
 //  - Android: RECORD_AUDIO and CAMERA permissions in AndroidManifest.xml
 //  - iOS: NSMicrophoneUsageDescription and NSCameraUsageDescription in Info.plist
+//
+// Language: top bar, bottom sheet options, section labels, the photo
+// overlay states ("Checking photo…" / "Change"), the no-face-detected
+// notice, the voice-recording card, and the save button are bilingual.
+// Text field hints and SnackBar messages are kept English-only (single-
+// line inputs / transient toasts — see earlier files in this batch for
+// the same reasoning).
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +36,7 @@ import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../services/face_recognition_service.dart';
+import '../../core/lang_text_scale.dart';
 import 'dart:io';
 
 class CaregiverAddMemoryPage extends StatefulWidget {
@@ -83,7 +91,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_rounded, color: AppColors.primary),
-              title: const Text('Take Photo'),
+              title: const BilingualLine('Take Photo', 'تصویر لیں'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _takePhoto();
@@ -91,7 +99,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_rounded, color: AppColors.primary),
-              title: const Text('Choose from Gallery'),
+              title: const BilingualLine('Choose from Gallery', 'گیلری سے منتخب کریں'),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickFromGallery();
@@ -226,7 +234,10 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Add Memory'),
+      appBar: const SimpleTopBar(
+        title: 'Add Memory',
+        titleUrdu: 'یاد شامل کریں',
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -253,11 +264,11 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                               if (_isProcessingPhoto)
                                 Container(
                                   color: Colors.black.withOpacity(0.4),
-                                  child: const Center(
+                                  child: Center(
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        SizedBox(
+                                        const SizedBox(
                                           width: 28,
                                           height: 28,
                                           child: CircularProgressIndicator(
@@ -265,10 +276,11 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                                             color: Colors.white,
                                           ),
                                         ),
-                                        SizedBox(height: 10),
-                                        Text(
+                                        const SizedBox(height: 10),
+                                        BilingualLine(
                                           'Checking photo…',
-                                          style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
+                                          'تصویر کی جانچ ہو رہی ہے…',
+                                          style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
                                         ),
                                       ],
                                     ),
@@ -284,12 +296,16 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                                       color: Colors.black.withOpacity(0.55),
                                       borderRadius: BorderRadius.circular(AppRadius.chip),
                                     ),
-                                    child: const Row(
+                                    child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.edit_rounded, size: 14, color: Colors.white),
-                                        SizedBox(width: 4),
-                                        Text('Change', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                                        const Icon(Icons.edit_rounded, size: 14, color: Colors.white),
+                                        const SizedBox(width: 4),
+                                        const BilingualLine(
+                                          'Change',
+                                          'تبدیل کریں',
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -301,8 +317,9 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                             children: [
                               Icon(Icons.add_a_photo_rounded, size: 48, color: AppColors.primary),
                               SizedBox(height: 10),
-                              Text(
+                              BilingualLine(
                                 'Tap to add a photo',
+                                'تصویر شامل کرنے کے لیے تھپتھپائیں',
                                 style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
                               ),
                             ],
@@ -313,13 +330,17 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               if (photoAdded && !_isProcessingPhoto && _photoHasNoDetectableFace) ...[
                 const SizedBox(height: 10),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.danger),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: BilingualLine(
                         "No face was detected in this photo, so \"Who Is This?\" won't be able to "
-                        "recognize this person by face. The memory can still be saved.",
+                            "recognize this person by face. The memory can still be saved.",
+                        'اس تصویر میں کوئی چہرہ نہیں ملا، اس لیے "یہ کون ہے؟" اس شخص کو چہرے سے پہچان نہیں سکے گا۔ یاد پھر بھی محفوظ کی جا سکتی ہے۔',
+                        wrap: true,
+                        maxLines: 4,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
@@ -328,7 +349,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               ],
               const SizedBox(height: 22),
 
-              Text('Name', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Name', 'نام', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: nameController,
@@ -336,7 +357,8 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               ),
               const SizedBox(height: 18),
 
-              Text('Relation / Category', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Relation / Category', 'رشتہ / زمرہ',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: relationController,
@@ -344,7 +366,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               ),
               const SizedBox(height: 18),
 
-              Text('Description', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Description', 'تفصیل', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: descriptionController,
@@ -355,10 +377,14 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
               ),
               const SizedBox(height: 22),
 
-              Text('Voice Description', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Voice Description', 'صوتی تفصیل',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Text(
+              BilingualLine(
                 'Record your voice describing this photo — the patient will hear it.',
+                'اس تصویر کی وضاحت کرتے ہوئے اپنی آواز ریکارڈ کریں — مریض اسے سنے گا۔',
+                wrap: true,
+                maxLines: 2,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -379,19 +405,27 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: Text(
+                      child: BilingualLine(
                         isRecording
                             ? 'Recording…'
                             : recordingSaved
                                 ? 'Recording saved'
                                 : 'No recording yet',
+                        isRecording
+                            ? 'ریکارڈنگ ہو رہی ہے…'
+                            : recordingSaved
+                                ? 'ریکارڈنگ محفوظ ہو گئی'
+                                : 'ابھی تک کوئی ریکارڈنگ نہیں',
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ),
                     TextButton(
                       onPressed: _toggleRecording,
-                      child: Text(isRecording ? 'Stop' : 'Record',
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: BilingualLine(
+                        isRecording ? 'Stop' : 'Record',
+                        isRecording ? 'روکیں' : 'ریکارڈ کریں',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ],
                 ),
@@ -400,6 +434,7 @@ class _CaregiverAddMemoryPageState extends State<CaregiverAddMemoryPage> {
 
               BigPrimaryButton(
                 label: _isSaving ? 'Saving…' : 'Save Memory',
+                labelUrdu: _isSaving ? 'محفوظ ہو رہا ہے…' : 'یاد محفوظ کریں',
                 icon: Icons.check_rounded,
                 color: AppColors.primary,
                 onTap: _isSaving || _isProcessingPhoto ? () {} : _saveMemory,

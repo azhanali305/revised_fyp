@@ -12,12 +12,27 @@
 // Input restrictions (mirrors caregiver_registration_page.dart): name and
 // relationship fields only accept letters/spaces, emergency contact phone
 // only accepts digits and a leading '+'.
+//
+// Language preference: on successful save, the patient's chosen
+// "Preferred Language" is also applied as the app-wide LangPreference
+// (live update + persisted), since this is the screen where that
+// preference is first captured.
+//
+// Language display: field labels, dropdown items, and the submit button
+// are bilingual. Typed-in values and validation error messages are kept
+// English-only — same reasoning as caregiver_registration_page.dart
+// (errors render in the tightest space in the form, right under the
+// field). This screen runs before LangPreference may have been set yet
+// (fresh add), so it renders with the English-primary default sizing
+// until the caregiver picks "Urdu" from the dropdown and saves.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fyp_revised/models/patient_model.dart';
 import 'package:fyp_revised/services/patient_data_service.dart';
+import 'package:fyp_revised/core/lang_text_scale.dart';
+import 'package:fyp_revised/core/lang_preference_repository.dart';
 
 class PatientRegistrationPage extends StatefulWidget {
   final String caregiverId;
@@ -100,6 +115,15 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     }
   }
 
+  // Applies the patient's chosen language app-wide: updates the live
+  // LangPreference notifier and persists it for future launches.
+  Future<void> _onPatientRegistrationComplete(AppLang selectedLang) async {
+    // 1. Update the live app state immediately
+    LangPreferenceScope.of(context).setLang(selectedLang);
+    // 2. Persist it so it survives app restarts
+    await LangPreferenceRepository.save(selectedLang);
+  }
+
   Future<void> _savePatient() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -139,6 +163,14 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
         await PatientDataService.setActivePatient(patientId);
       }
 
+      // Apply the patient's preferred language app-wide now that the
+      // patient record has been saved successfully.
+      if (mounted) {
+        final selectedAppLang =
+            _selectedLanguage == "Urdu" ? AppLang.ur : AppLang.en;
+        await _onPatientRegistrationComplete(selectedAppLang);
+      }
+
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -156,7 +188,11 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isEditing ? "Edit Patient" : "Add Patient"),
+        title: BilingualLine(
+          widget.isEditing ? "Edit Patient" : "Add Patient",
+          widget.isEditing ? "مریض میں ترمیم کریں" : "مریض شامل کریں",
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -168,10 +204,10 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 TextFormField(
                   controller: _nameController,
                   inputFormatters: [FilteringTextInputFormatter.allow(_lettersOnly)],
-                  decoration: const InputDecoration(
-                    labelText: "Patient Full Name",
-                    prefixIcon: Icon(Icons.person),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Patient Full Name", "مریض کا پورا نام"),
+                    prefixIcon: const Icon(Icons.person),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -190,10 +226,10 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   controller: _dobController,
                   readOnly: true,
                   onTap: _selectDate,
-                  decoration: const InputDecoration(
-                    labelText: "Date of Birth",
-                    prefixIcon: Icon(Icons.calendar_today),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Date of Birth", "تاریخ پیدائش"),
+                    prefixIcon: const Icon(Icons.calendar_today),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (_selectedDate == null) {
@@ -207,15 +243,24 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
                 DropdownButtonFormField<String>(
                   value: _selectedGender,
-                  decoration: const InputDecoration(
-                    labelText: "Gender",
-                    prefixIcon: Icon(Icons.wc),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Gender", "جنس"),
+                    prefixIcon: const Icon(Icons.wc),
+                    border: const OutlineInputBorder(),
                   ),
                   items: const [
-                    DropdownMenuItem(value: "Male", child: Text("Male")),
-                    DropdownMenuItem(value: "Female", child: Text("Female")),
-                    DropdownMenuItem(value: "Other", child: Text("Other")),
+                    DropdownMenuItem(
+                      value: "Male",
+                      child: BilingualLine("Male", "مرد"),
+                    ),
+                    DropdownMenuItem(
+                      value: "Female",
+                      child: BilingualLine("Female", "عورت"),
+                    ),
+                    DropdownMenuItem(
+                      value: "Other",
+                      child: BilingualLine("Other", "دیگر"),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() {
@@ -229,11 +274,12 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 TextFormField(
                   controller: _relationshipController,
                   inputFormatters: [FilteringTextInputFormatter.allow(_lettersOnly)],
-                  decoration: const InputDecoration(
-                    labelText: "Relationship with Caregiver",
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Relationship with Caregiver", "نگہداشت کنندہ سے رشتہ",
+                        wrap: true, maxLines: 2),
                     hintText: "e.g. Son, Daughter, Spouse",
-                    prefixIcon: Icon(Icons.family_restroom),
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.family_restroom),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -250,15 +296,20 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
                 DropdownButtonFormField<String>(
                   value: _selectedLanguage,
-                  decoration: const InputDecoration(
-                    labelText: "Preferred Language",
-                    prefixIcon: Icon(Icons.language),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Preferred Language", "ترجیحی زبان"),
+                    prefixIcon: const Icon(Icons.language),
+                    border: const OutlineInputBorder(),
                   ),
                   items: const [
                     DropdownMenuItem(
-                        value: "English", child: Text("English")),
-                    DropdownMenuItem(value: "Urdu", child: Text("Urdu")),
+                      value: "English",
+                      child: BilingualLine("English", "انگریزی"),
+                    ),
+                    DropdownMenuItem(
+                      value: "Urdu",
+                      child: BilingualLine("Urdu", "اردو"),
+                    ),
                   ],
                   onChanged: (value) {
                     setState(() {
@@ -272,10 +323,11 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 TextFormField(
                   controller: _emergencyNameController,
                   inputFormatters: [FilteringTextInputFormatter.allow(_lettersOnly)],
-                  decoration: const InputDecoration(
-                    labelText: "Emergency Contact Name",
-                    prefixIcon: Icon(Icons.contact_emergency),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Emergency Contact Name", "ہنگامی رابطے کا نام",
+                        wrap: true, maxLines: 2),
+                    prefixIcon: const Icon(Icons.contact_emergency),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -294,10 +346,11 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   controller: _emergencyPhoneController,
                   keyboardType: TextInputType.phone,
                   inputFormatters: [FilteringTextInputFormatter.allow(_phoneChars)],
-                  decoration: const InputDecoration(
-                    labelText: "Emergency Contact Phone",
-                    prefixIcon: Icon(Icons.phone_in_talk),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    label: const BilingualLine("Emergency Contact Phone", "ہنگامی رابطے کا فون",
+                        wrap: true, maxLines: 2),
+                    prefixIcon: const Icon(Icons.phone_in_talk),
+                    border: const OutlineInputBorder(),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -314,7 +367,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
                 SizedBox(
                   width: double.infinity,
-                  height: 55,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _isSubmitting ? null : _savePatient,
                     child: _isSubmitting
@@ -326,8 +379,10 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                               color: Colors.white,
                             ),
                           )
-                        : Text(
+                        : BilingualLine(
                             widget.isEditing ? "Update Patient" : "Save Patient",
+                            widget.isEditing ? "مریض کو اپ ڈیٹ کریں" : "مریض کو محفوظ کریں",
+                            textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 18),
                           ),
                   ),

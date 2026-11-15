@@ -6,6 +6,11 @@
 //    popping `true` with no data.
 //  - If notifyEnabled is on, schedules the reminder popup right after
 //    saving via RoutineNotificationService.
+//
+// Language: section headers, the "Change" time label, both switch rows,
+// and the save button are now bilingual. Category chips and the task
+// name hint text are kept English-only (chip pill shape has no room for
+// a second line without risking clipping).
 
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
@@ -14,6 +19,7 @@ import '../../models/routine_task_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../services/routine_notification_service.dart';
+import '../../core/lang_text_scale.dart';
 
 class CaregiverAddRoutinePage extends StatefulWidget {
   const CaregiverAddRoutinePage({super.key});
@@ -94,7 +100,10 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const SimpleTopBar(title: 'Add Routine Task'),
+      appBar: const SimpleTopBar(
+        title: 'Add Routine Task',
+        titleUrdu: 'روٹین ٹاسک شامل کریں',
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -102,7 +111,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Task', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Task', 'کام', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               TextField(
                 controller: titleController,
@@ -110,7 +119,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
               ),
               const SizedBox(height: 22),
 
-              Text('Category', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Category', 'قسم', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 10,
@@ -138,7 +147,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
               ),
               const SizedBox(height: 22),
 
-              Text('Time', style: Theme.of(context).textTheme.titleMedium),
+              const BilingualLine('Time', 'وقت', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               AppListCard(
                 onTap: _pickTime,
@@ -149,7 +158,12 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                     Expanded(
                       child: Text(selectedTime.format(context), style: Theme.of(context).textTheme.titleMedium),
                     ),
-                    const Text('Change', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    const BilingualLine(
+                      'Change',
+                      'تبدیل کریں',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                    ),
                   ],
                 ),
               ),
@@ -164,8 +178,16 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Repeat Daily', style: Theme.of(context).textTheme.titleMedium),
-                          Text('Task repeats every day at this time', style: Theme.of(context).textTheme.bodyMedium),
+                          BilingualLine('Repeat Daily', 'روزانہ دہرائیں',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          BilingualLine(
+                            'Task repeats every day at this time',
+                            'یہ کام روزانہ اسی وقت دہرایا جائے گا',
+                            wrap: true,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                       ),
                     ),
@@ -188,8 +210,16 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Send Notification', style: Theme.of(context).textTheme.titleMedium),
-                          Text('Patient gets a reminder alert', style: Theme.of(context).textTheme.bodyMedium),
+                          BilingualLine('Send Notification', 'اطلاع بھیجیں',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          BilingualLine(
+                            'Patient gets a reminder alert',
+                            'مریض کو یاد دہانی موصول ہوگی',
+                            wrap: true,
+                            maxLines: 2,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                       ),
                     ),
@@ -205,6 +235,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
               const SizedBox(height: 30),
               BigPrimaryButton(
                 label: _isSaving ? 'Saving…' : 'Save Task',
+                labelUrdu: _isSaving ? 'محفوظ ہو رہا ہے…' : 'ٹاسک محفوظ کریں',
                 icon: Icons.check_rounded,
                 color: AppColors.accent,
                 onTap: _isSaving ? () {} : _saveTask,
