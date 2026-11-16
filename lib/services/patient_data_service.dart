@@ -21,6 +21,18 @@ class PatientDataService {
     await Hive.openBox(calmingBoxName);
     await Hive.openBox(routineBoxName);
     await Hive.openBox(safeZonesBoxName);
+    await _clearOldCalmingItemsOnce();
+  }
+
+  // The calming feature changed from Music/Sound/Breathing Exercise to
+  // audio/video. The old items were demo data, so wipe them once. The flag
+  // is stored in the 'patient' box so this never runs a second time and
+  // never deletes items the caregiver adds afterwards.
+  static Future<void> _clearOldCalmingItemsOnce() async {
+    const flag = 'calmingAudioVideoReset';
+    if (_patientBox.get(flag, defaultValue: false) == true) return;
+    await _calmingBox.clear();
+    await _patientBox.put(flag, true);
   }
 
   static Box get _patientBox => Hive.box(patientBoxName);
@@ -104,61 +116,9 @@ class PatientDataService {
   }
 
 
-  
-  static List<CalmingItemModel> _defaultCalmingItems(String patientId) {
-    final now = DateTime.now();
-    return [
-      CalmingItemModel(
-        id: 'preset_breathing',
-        patientId: patientId,
-        title: 'Deep Breathing',
-        type: 'Breathing Exercise',
-        durationMinutes: 3,
-        createdAt: now,
-      ),
-      CalmingItemModel(
-        id: 'preset_ocean',
-        patientId: patientId,
-        title: 'Ocean Waves',
-        type: 'Sound',
-        audioPath: 'assets/sounds/ocean_waves.mp3',
-        isAsset: true,
-        durationMinutes: 5,
-        createdAt: now,
-      ),
-      CalmingItemModel(
-        id: 'preset_piano',
-        patientId: patientId,
-        title: 'Piano Melody',
-        type: 'Music',
-        audioPath: 'assets/sounds/piano_melody.mp3',
-        isAsset: true,
-        durationMinutes: 4,
-        createdAt: now,
-      ),
-      CalmingItemModel(
-        id: 'preset_rain',
-        patientId: patientId,
-        title: 'Rainfall',
-        type: 'Sound',
-        audioPath: 'assets/sounds/rainfall.mp3',
-        isAsset: true,
-        durationMinutes: 6,
-        createdAt: now,
-      ),
-    ];
-  }
-
   static List<CalmingItemModel> getCalmingItems(String patientId) {
     final raw = _calmingBox.get(patientId) as List?;
-
-    if (raw == null) {
-      
-      final defaults = _defaultCalmingItems(patientId);
-      _calmingBox.put(patientId, defaults);
-      return defaults;
-    }
-
+    if (raw == null) return [];
     return List<CalmingItemModel>.from(raw);
   }
 

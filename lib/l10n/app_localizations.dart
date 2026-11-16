@@ -1741,6 +1741,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record'**
   String get record;
+
+  /// No description provided for @audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get audio;
+
+  /// No description provided for @video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get video;
+
+  /// No description provided for @tapUploadVideoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to upload video file'**
+  String get tapUploadVideoFile;
+
+  /// No description provided for @videoFileAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Video file added'**
+  String get videoFileAdded;
+
+  /// No description provided for @uploadVideoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a video file.'**
+  String get uploadVideoFile;
+
+  /// No description provided for @invalidAudioFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose an audio file (mp3, wav, m4a, aac, ogg, flac).'**
+  String get invalidAudioFile;
+
+  /// No description provided for @invalidVideoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a video file (mp4, mov, mkv, webm, 3gp).'**
+  String get invalidVideoFile;
+
+  /// No description provided for @couldNotPlayThisFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this file.'**
+  String get couldNotPlayThisFile;
 }
 
 class _AppLocalizationsDelegate

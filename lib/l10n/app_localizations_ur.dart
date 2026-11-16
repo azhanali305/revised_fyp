@@ -920,4 +920,30 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get record => 'ریکارڈ کریں';
+
+  @override
+  String get audio => 'آڈیو';
+
+  @override
+  String get video => 'ویڈیو';
+
+  @override
+  String get tapUploadVideoFile => 'ویڈیو فائل اپ لوڈ کرنے کے لیے تھپتھپائیں';
+
+  @override
+  String get videoFileAdded => 'ویڈیو فائل شامل ہو گئی';
+
+  @override
+  String get uploadVideoFile => 'ایک ویڈیو فائل اپ لوڈ کریں۔';
+
+  @override
+  String get invalidAudioFile =>
+      'براہ کرم آڈیو فائل منتخب کریں (mp3، wav، m4a، aac، ogg، flac)۔';
+
+  @override
+  String get invalidVideoFile =>
+      'براہ کرم ویڈیو فائل منتخب کریں (mp4، mov، mkv، webm، 3gp)۔';
+
+  @override
+  String get couldNotPlayThisFile => 'یہ فائل نہیں چل سکی۔';
 }

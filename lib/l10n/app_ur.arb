@@ -272,5 +272,13 @@
   "noPatientsAddedYetTapAddPatient": "ابھی تک کوئی مریض شامل نہیں کیا گیا۔\nشروع کرنے کے لیے \"مریض شامل کریں\" پر تھپتھپائیں۔",
   "noSafeZonesSetYetTapAddSafeZone": "ابھی تک کوئی محفوظ علاقہ مقرر نہیں کیا گیا۔\n\"محفوظ علاقہ شامل کریں\" پر تھپتھپا کر ایک مقرر کریں، جیسے \"گھر\"۔",
   "stop": "روکیں",
-  "record": "ریکارڈ کریں"
+  "record": "ریکارڈ کریں",
+  "audio": "آڈیو",
+  "video": "ویڈیو",
+  "tapUploadVideoFile": "ویڈیو فائل اپ لوڈ کرنے کے لیے تھپتھپائیں",
+  "videoFileAdded": "ویڈیو فائل شامل ہو گئی",
+  "uploadVideoFile": "ایک ویڈیو فائل اپ لوڈ کریں۔",
+  "invalidAudioFile": "براہ کرم آڈیو فائل منتخب کریں (mp3، wav، m4a، aac، ogg، flac)۔",
+  "invalidVideoFile": "براہ کرم ویڈیو فائل منتخب کریں (mp4، mov، mkv، webm، 3gp)۔",
+  "couldNotPlayThisFile": "یہ فائل نہیں چل سکی۔"
 }

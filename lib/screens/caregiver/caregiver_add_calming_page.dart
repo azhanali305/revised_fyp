@@ -7,27 +7,6 @@ import '../../services/patient_data_service.dart';
 import '../../services/patient_lookup_service.dart';
 import '../../l10n/app_localizations.dart';
 
-const _typeStyles = {
-  'Music': (Icons.music_note_rounded, AppColors.caregiver, AppColors.caregiverLight),
-  'Sound': (Icons.waves_rounded, AppColors.primary, AppColors.primaryLight),
-  'Breathing Exercise': (Icons.air_rounded, AppColors.success, AppColors.successLight),
-};
-
-// 'Music' / 'Sound' / 'Breathing Exercise' are the canonical (English)
-// values stored on CalmingItemModel.type — lookup keys, not display text.
-String _typeLabel(AppLocalizations l10n, String type) {
-  switch (type) {
-    case 'Music':
-      return l10n.music;
-    case 'Sound':
-      return l10n.sound;
-    case 'Breathing Exercise':
-      return l10n.breathingExercise;
-    default:
-      return type;
-  }
-}
-
 class CaregiverAddCalmingPage extends StatefulWidget {
   const CaregiverAddCalmingPage({super.key});
 
@@ -37,43 +16,67 @@ class CaregiverAddCalmingPage extends StatefulWidget {
 
 class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
   final types = const [
-    ('Music', Icons.music_note_rounded),
-    ('Sound', Icons.waves_rounded),
-    ('Breathing Exercise', Icons.air_rounded),
+    (CalmingItemModel.typeAudio, Icons.music_note_rounded),
+    (CalmingItemModel.typeVideo, Icons.videocam_rounded),
   ];
-  String selectedType = 'Music';
+  String selectedType = CalmingItemModel.typeAudio;
   String? filePath;
   bool get fileAdded => filePath != null;
+  bool get _isVideo => selectedType == CalmingItemModel.typeVideo;
   bool _isSaving = false;
   final titleController = TextEditingController();
-  final durationController = TextEditingController();
 
   @override
   void dispose() {
     titleController.dispose();
-    durationController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(type: FileType.audio);
-    final path = result?.files.single.path;
-    if (path == null) return;
+  String _typeLabel(AppLocalizations l10n, String type) =>
+      type == CalmingItemModel.typeVideo ? l10n.video : l10n.audio;
 
-    final saved = await PatientDataService.persistFile(path, 'calming_audio');
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _pickFile() async {
+    final l10n = AppLocalizations.of(context)!;
+    final allowed = _isVideo
+        ? CalmingItemModel.videoExtensions
+        : CalmingItemModel.audioExtensions;
+
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: allowed,
+    );
+    final picked = result?.files.single;
+    final path = picked?.path;
+    if (picked == null || path == null) return;
+
+    // Some pickers ignore allowedExtensions, so check again ourselves and
+    // refuse to upload anything that doesn't match the chosen type.
+    final ext = (picked.extension ?? path.split('.').last).toLowerCase();
+    if (!allowed.contains(ext)) {
+      if (mounted) {
+        _showError(_isVideo ? l10n.invalidVideoFile : l10n.invalidAudioFile);
+      }
+      return;
+    }
+
+    final saved = await PatientDataService.persistFile(
+        path, _isVideo ? 'calming_video' : 'calming_audio');
+    if (!mounted) return;
     setState(() => filePath = saved);
   }
 
   Future<void> _saveItem() async {
     final l10n = AppLocalizations.of(context)!;
     if (titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.enterTitle)));
+      _showError(l10n.enterTitle);
       return;
     }
-    if (selectedType != 'Breathing Exercise' && filePath == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.uploadAudioFile)));
+    if (filePath == null) {
+      _showError(_isVideo ? l10n.uploadVideoFile : l10n.uploadAudioFile);
       return;
     }
 
@@ -90,9 +93,9 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
         patientId: patientId,
         title: titleController.text.trim(),
         type: selectedType,
-        audioPath: filePath,
+        audioPath: _isVideo ? null : filePath,
+        videoPath: _isVideo ? filePath : null,
         isAsset: false,
-        durationMinutes: int.tryParse(durationController.text.trim()) ?? 3,
         createdAt: DateTime.now(),
       );
 
@@ -102,8 +105,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.couldSaveItem(e.toString()))));
+        _showError(l10n.couldSaveItem(e.toString()));
       }
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -133,7 +135,13 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                     label: Text(_typeLabel(l10n, t.$1)),
                     avatar: Icon(t.$2, size: 18, color: selected ? Colors.white : AppColors.primary),
                     selected: selected,
-                    onSelected: (_) => setState(() => selectedType = t.$1),
+                    onSelected: (_) => setState(() {
+                      if (selectedType != t.$1) {
+                        selectedType = t.$1;
+                        // A file picked for the other type is not valid here.
+                        filePath = null;
+                      }
+                    }),
                     selectedColor: AppColors.primary,
                     backgroundColor: AppColors.primaryLight,
                     labelStyle: TextStyle(
@@ -154,70 +162,44 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
               const SizedBox(height: 8),
               TextField(
                 controller: titleController,
-                decoration: InputDecoration(
-                  hintText: selectedType == 'Breathing Exercise'
-                      ? l10n.eGDeepBreathing
-                      : l10n.eGOceanWaves,
-                ),
+                decoration: InputDecoration(hintText: l10n.eGOceanWaves),
               ),
               const SizedBox(height: 18),
 
-              if (selectedType != 'Breathing Exercise') ...[
-                Text(l10n.uploadFile, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: _pickFile,
-                  child: Container(
-                    height: 110,
-                    decoration: BoxDecoration(
-                      color: AppColors.successLight,
-                      borderRadius: BorderRadius.circular(AppRadius.card),
-                      border: Border.all(color: AppColors.success.withOpacity(0.3)),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          fileAdded ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                          color: AppColors.success,
-                          size: 32,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          fileAdded ? l10n.audioFileAdded : l10n.tapUploadAudioFile,
+              Text(l10n.uploadFile, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: _pickFile,
+                child: Container(
+                  height: 110,
+                  decoration: BoxDecoration(
+                    color: AppColors.successLight,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                    border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        fileAdded ? Icons.check_circle_rounded : Icons.upload_file_rounded,
+                        color: AppColors.success,
+                        size: 32,
+                      ),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          fileAdded
+                              ? (_isVideo ? l10n.videoFileAdded : l10n.audioFileAdded)
+                              : (_isVideo ? l10n.tapUploadVideoFile : l10n.tapUploadAudioFile),
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-              ] else ...[
-                Text(l10n.breathingPattern, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 8),
-                AppListCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _BreathRow(label: l10n.breatheIn, seconds: l10n.sec),
-                      const SizedBox(height: 10),
-                      _BreathRow(label: l10n.hold, seconds: l10n.sec),
-                      const SizedBox(height: 10),
-                      _BreathRow(label: l10n.breatheOut, seconds: l10n.sec),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
-              ],
-
-              Text(l10n.durationMinutes, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              TextField(
-                controller: durationController,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(hintText: l10n.eG),
               ),
 
               const SizedBox(height: 30),
@@ -231,30 +213,6 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BreathRow extends StatelessWidget {
-  final String label;
-  final String seconds;
-  const _BreathRow({
-    required this.label,
-    required this.seconds,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.bodyLarge),
-        Text(
-          seconds,
-          textAlign: TextAlign.end,
-          style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
-        ),
-      ],
     );
   }
 }

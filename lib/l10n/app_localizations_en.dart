@@ -921,4 +921,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get record => 'Record';
+
+  @override
+  String get audio => 'Audio';
+
+  @override
+  String get video => 'Video';
+
+  @override
+  String get tapUploadVideoFile => 'Tap to upload video file';
+
+  @override
+  String get videoFileAdded => 'Video file added';
+
+  @override
+  String get uploadVideoFile => 'Upload a video file.';
+
+  @override
+  String get invalidAudioFile =>
+      'Please choose an audio file (mp3, wav, m4a, aac, ogg, flac).';
+
+  @override
+  String get invalidVideoFile =>
+      'Please choose a video file (mp4, mov, mkv, webm, 3gp).';
+
+  @override
+  String get couldNotPlayThisFile => 'Could not play this file.';
 }

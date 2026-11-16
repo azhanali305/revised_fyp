@@ -1221,5 +1221,13 @@
   "noPatientsAddedYetTapAddPatient": "No patients added yet.\nTap \"Add Patient\" to get started.",
   "noSafeZonesSetYetTapAddSafeZone": "No safe zones set yet.\nTap \"Add Safe Zone\" to set one, like \"Home\".",
   "stop": "Stop",
-  "record": "Record"
+  "record": "Record",
+  "audio": "Audio",
+  "video": "Video",
+  "tapUploadVideoFile": "Tap to upload video file",
+  "videoFileAdded": "Video file added",
+  "uploadVideoFile": "Upload a video file.",
+  "invalidAudioFile": "Please choose an audio file (mp3, wav, m4a, aac, ogg, flac).",
+  "invalidVideoFile": "Please choose a video file (mp4, mov, mkv, webm, 3gp).",
+  "couldNotPlayThisFile": "Could not play this file."
 }
