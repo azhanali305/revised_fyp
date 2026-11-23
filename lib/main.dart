@@ -1,19 +1,12 @@
 // Place this file at: lib/main.dart (replacing the existing one)
 //
-// Changes from before:
-//  - Initializes RoutineNotificationService after Hive is ready (it needs
-//    to look up tasks via PatientDataService when a notification fires).
-//  - Wires notification taps / full-screen-intent launches to open
-//    RoutineAlarmScreen with the correct task, both while the app is
-//    already running and on a cold start.
-//  - Loads the saved language preference (defaults to English) and makes
-//    it available app-wide via LangPreferenceScope.
-//  - Wires up flutter_localizations / intl (AppLocalizations, generated
-//    from lib/l10n/app_en.arb + app_ur.arb via `flutter gen-l10n`) and
-//    drives MaterialApp's `locale` from the same LangPreference that
-//    Patient Registration sets. Also flips text direction to RTL and
-//    switches to the Urdu font whenever Urdu is active — this replaces
-//    what BilingualLine/EnglishText/UrduText used to do per-widget.
+// Changes in this version (return-to-safe-zone guidance):
+//  - GuidanceLauncher.init(navigatorKey) listens for the background
+//    service's "guide_start" event and opens SafeZoneGuidanceScreen.
+//  - If the app was cold-started by tapping the "left the safe zone"
+//    notification, the guidance screen is shown first (and falls back to
+//    the SplashScreen once the patient arrives).
+// Everything else (routine alarms, language, localization) is unchanged.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -30,8 +23,10 @@ import 'package:fyp_revised/services/patient_data_service.dart';
 import 'package:fyp_revised/services/routine_notification_service.dart';
 import 'package:fyp_revised/services/safe_zone_notification_service.dart';
 import 'package:fyp_revised/services/safe_zone_background_service.dart';
+import 'package:fyp_revised/services/guidance_launcher.dart';
 import 'package:fyp_revised/services/face_recognition_service.dart';
 import 'package:fyp_revised/screens/patient/routine_alarm_screen.dart';
+import 'package:fyp_revised/screens/patient/safe_zone_guidance_screen.dart';
 import 'firebase_options.dart';
 import 'core/lang_text_scale.dart';
 import 'core/lang_preference_repository.dart';
@@ -75,6 +70,10 @@ void main() async{
   await SafeZoneNotificationService.init();
   await initializeSafeZoneBackgroundService();
 
+  // Opens the guidance screen when the background service reports that the
+  // patient left a safe zone while the app is running.
+  GuidanceLauncher.init(navigatorKey);
+
   // Fires when a notification is tapped, or when Android's full-screen
   // intent launches the app directly while it's already running.
   RoutineNotificationService.onNotificationOpened =
@@ -96,17 +95,21 @@ void main() async{
     launchTask = _findTask(patientId, taskId);
   }
 
+  // Same idea for the "left the safe zone" guidance notification.
+  final launchZone = launchTask == null ? await GuidanceLauncher.launchZone() : null;
+
   runApp(
     LangPreferenceScope(
       notifier: LangPreference(initialLang),
-      child: MemoryCareApp(launchTask: launchTask),
+      child: MemoryCareApp(launchTask: launchTask, launchZone: launchZone),
     ),
   );
 }
 
 class MemoryCareApp extends StatelessWidget {
   final RoutineTaskModel? launchTask;
-  const MemoryCareApp({super.key, this.launchTask});
+  final SafeZoneModel? launchZone;
+  const MemoryCareApp({super.key, this.launchTask, this.launchZone});
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +152,12 @@ class MemoryCareApp extends StatelessWidget {
           },
           home: launchTask != null
               ? RoutineAlarmScreen(task: launchTask!)
-              : const SplashScreen(),
+              : launchZone != null
+                  ? SafeZoneGuidanceScreen(
+                      zone: launchZone!,
+                      afterDone: (_) => const SplashScreen(),
+                    )
+                  : const SplashScreen(),
         );
       },
     );

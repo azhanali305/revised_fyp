@@ -9,6 +9,7 @@ import '../../models/safe_zone_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../services/safe_zone_location_service.dart';
 import '../../services/safe_zone_background_service.dart';
+import '../../services/guidance_launcher.dart';
 import '../../l10n/app_localizations.dart';
 
 class WhereAmIPage extends StatefulWidget {
@@ -304,6 +305,19 @@ class _WhereAmIPageState extends State<WhereAmIPage> {
             ),
           ),
           const SizedBox(height: 28),
+
+          // Shown only when the patient is outside every safe zone.
+          if (currentZone == null && position != null && _zones.isNotEmpty)
+            BigPrimaryButton(
+              label: Localizations.localeOf(context).languageCode == 'ur'
+                  ? 'مجھے گھر لے چلیں'
+                  : 'Take me home',
+              icon: Icons.navigation_rounded,
+              color: AppColors.caregiver,
+              onTap: () {
+                GuidanceLauncher.openFromButton();
+              },
+            ),
 
           // BigPrimaryButton(
           //   label: l10n.callCaregiver,

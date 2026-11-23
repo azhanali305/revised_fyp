@@ -82,6 +82,10 @@ dependencies:
   intl: ^0.20.2
   video_player: ^2.11.1
 
+  # --- Return-to-safe-zone guidance (offline arrow + distance) ---
+  flutter_compass: ^0.8.1   # device heading, works with no network
+  wakelock_plus: ^1.2.10    # keeps the screen on while guiding
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

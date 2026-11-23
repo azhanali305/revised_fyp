@@ -24,13 +24,16 @@ class SafeZoneModelAdapter extends TypeAdapter<SafeZoneModel> {
       longitude: (fields[4] as num).toDouble(),
       radiusMeters: (fields[5] as num).toDouble(),
       createdAt: fields[6] as DateTime,
+      returnLat: (fields[7] as num?)?.toDouble(),
+      returnLng: (fields[8] as num?)?.toDouble(),
+      returnLabel: fields[9] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, SafeZoneModel obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -44,7 +47,13 @@ class SafeZoneModelAdapter extends TypeAdapter<SafeZoneModel> {
       ..writeByte(5)
       ..write(obj.radiusMeters)
       ..writeByte(6)
-      ..write(obj.createdAt);
+      ..write(obj.createdAt)
+      ..writeByte(7)
+      ..write(obj.returnLat)
+      ..writeByte(8)
+      ..write(obj.returnLng)
+      ..writeByte(9)
+      ..write(obj.returnLabel);
   }
 
   @override

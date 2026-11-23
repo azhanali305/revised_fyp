@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:fyp_revised/firebase_files/auth_service.dart';
 import 'package:fyp_revised/models/caregiver_model.dart';
 import 'package:fyp_revised/screens/caregiver/caregiver_dashboard.dart';
+import 'package:fyp_revised/screens/caregiver/permissions_instructions_page.dart';
 import 'package:fyp_revised/screens/sign_in_screen.dart';
 import 'package:fyp_revised/l10n/app_localizations.dart';
 
@@ -113,10 +114,19 @@ class _CaregiverRegistrationPageState
       if (!mounted) return;
 
 
+      // After registering, show the permissions checklist first. Its
+      // "continue" button then goes on to the caregiver dashboard.
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const CaregiverDashboard(),
+          builder: (pageContext) => PermissionsInstructionsPage(
+            onContinue: () => Navigator.pushReplacement(
+              pageContext,
+              MaterialPageRoute(
+                builder: (_) => const CaregiverDashboard(),
+              ),
+            ),
+          ),
         ),
       );
     } catch (e) {

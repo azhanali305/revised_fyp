@@ -5,6 +5,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:fyp_revised/models/safe_zone_model.dart';
 import '../hive_registrar.g.dart';
 import 'patient_data_service.dart';
 
@@ -16,6 +17,14 @@ const _alertChannelId = 'safe_zone_channel';
 const _alertChannelName = 'Safe Zone Alerts';
 const _alertChannelDesc = 'Alerts when leaving or returning to a safe zone';
 
+// Guidance alert: high-priority + full-screen intent so the guidance screen
+// can open by itself, even on the lock screen.
+const _guideChannelId = 'safe_zone_guidance_channel';
+const _guideChannelName = 'Safe Zone Guidance';
+const _guideChannelDesc = 'Guides you back after leaving a safe zone';
+// Must match GuidanceLauncher.payloadPrefix.
+const _guidePayloadPrefix = 'guide:';
+
 Future<void> initializeSafeZoneBackgroundService() async {
   final service = FlutterBackgroundService();
 
@@ -23,7 +32,7 @@ Future<void> initializeSafeZoneBackgroundService() async {
     _fgChannelId,
     _fgChannelName,
     description: 'Keeps safe-zone tracking running in the background',
-    importance: Importance.low, 
+    importance: Importance.low,
   );
   final setupPlugin = FlutterLocalNotificationsPlugin();
   await setupPlugin
@@ -34,7 +43,7 @@ Future<void> initializeSafeZoneBackgroundService() async {
   await service.configure(
     androidConfiguration: AndroidConfiguration(
       onStart: _onServiceStart,
-      autoStart: false, 
+      autoStart: false,
       autoStartOnBoot: true,
       isForegroundMode: true,
       notificationChannelId: _fgChannelId,
@@ -90,13 +99,13 @@ void _onServiceStart(ServiceInstance service) async {
   });
 
   final Map<String, bool> wasInside = {};
-  const exitBufferMeters = 20.0;
+  const exitBufferMeters = 10.0;
 
   StreamSubscription<Position>? sub;
   sub = Geolocator.getPositionStream(
     locationSettings: const LocationSettings(
       accuracy: LocationAccuracy.high,
-      distanceFilter: 15,
+      distanceFilter: 5,
     ),
   ).listen((position) async {
     try {
@@ -119,6 +128,7 @@ Future<void> _handlePosition(
     final zones = PatientDataService.getSafeZones(patientId);
 
     String? currentZoneName;
+    SafeZoneModel? exitedZone;
 
     for (final zone in zones) {
       final distance = Geolocator.distanceBetween(
@@ -134,12 +144,7 @@ Future<void> _handlePosition(
           : distance <= zone.radiusMeters;
 
       if (was && !isInside) {
-        await _showAlert(
-          notifPlugin,
-          id: zone.id.hashCode & 0x7FFFFFFF,
-          title: 'Leaving ${zone.name}',
-          body: 'You are moving away from ${zone.name}. Stay safe!',
-        );
+        exitedZone = zone;
       } else if (!was && isInside) {
         await _showAlert(
           notifPlugin,
@@ -150,6 +155,23 @@ Future<void> _handlePosition(
       }
       wasInside[zone.id] = isInside;
       if (isInside) currentZoneName = zone.name;
+    }
+
+    // Left a zone. Only start guidance if the patient is now outside ALL
+    // zones; if they walked straight into another zone they are still safe.
+    if (exitedZone != null) {
+      if (currentZoneName == null) {
+        await _showGuidanceAlert(notifPlugin, exitedZone);
+        // If the app UI is alive it opens the guidance screen right away.
+        service.invoke('guide_start', {'zoneId': exitedZone.id});
+      } else {
+        await _showAlert(
+          notifPlugin,
+          id: exitedZone.id.hashCode & 0x7FFFFFFF,
+          title: 'Leaving ${exitedZone.name}',
+          body: 'You are moving away from ${exitedZone.name}. Stay safe!',
+        );
+      }
     }
 
     if (service is AndroidServiceInstance) {
@@ -187,4 +209,29 @@ Future<void> _showAlert(
   );
   const details = NotificationDetails(android: androidDetails);
   await plugin.show(id, title, body, details);
+}
+
+Future<void> _showGuidanceAlert(
+  FlutterLocalNotificationsPlugin plugin,
+  SafeZoneModel zone,
+) async {
+  const androidDetails = AndroidNotificationDetails(
+    _guideChannelId,
+    _guideChannelName,
+    channelDescription: _guideChannelDesc,
+    importance: Importance.max,
+    priority: Priority.high,
+    playSound: true,
+    visibility: NotificationVisibility.public,
+    category: AndroidNotificationCategory.alarm,
+    fullScreenIntent: true,
+    autoCancel: true,
+  );
+  await plugin.show(
+    zone.id.hashCode & 0x7FFFFFFF,
+    'Leaving ${zone.name}',
+    'Tap to be guided back to ${zone.targetLabel}.',
+    const NotificationDetails(android: androidDetails),
+    payload: '$_guidePayloadPrefix${zone.id}',
+  );
 }

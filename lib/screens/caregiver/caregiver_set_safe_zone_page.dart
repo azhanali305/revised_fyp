@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' as ll;
 import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 // import '../../button.dart';
+import '../../widgets/return_point_field.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/big_action_tile.dart';
 import '../../models/safe_zone_model.dart';
@@ -32,6 +34,11 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
   final MapController _mapController = MapController();
   bool _saving = false;
 
+  // Return point: the fixed spot inside the zone the patient is guided to.
+  double? _returnLat;
+  double? _returnLng;
+  String? _returnLabel;
+
   @override
   void initState() {
     super.initState();
@@ -40,6 +47,9 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
       _center = ll.LatLng(existing.latitude, existing.longitude);
       _radius = existing.radiusMeters;
       _nameController.text = existing.name;
+      _returnLat = existing.returnLat;
+      _returnLng = existing.returnLng;
+      _returnLabel = existing.returnLabel;
     } else {
       _center = const ll.LatLng(31.5204, 74.3587);
     }
@@ -73,6 +83,19 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
           .showSnackBar(SnackBar(content: Text(l10n.pleaseNameSafeZone)));
       return;
     }
+
+    // The return point must lie inside the zone (re-checked here because the
+    // caregiver may have moved the zone or shrunk the radius afterwards).
+    if (_returnLat != null && _returnLng != null) {
+      final d = Geolocator.distanceBetween(
+          _center.latitude, _center.longitude, _returnLat!, _returnLng!);
+      if (d > _radius) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(
+                'The return point is outside the safe zone. Move it closer or enlarge the zone.')));
+        return;
+      }
+    }
     setState(() => _saving = true);
 
     final zone = SafeZoneModel(
@@ -84,6 +107,9 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
       longitude: _center.longitude,
       radiusMeters: _radius,
       createdAt: widget.existingZone?.createdAt ?? DateTime.now(),
+      returnLat: _returnLat,
+      returnLng: _returnLng,
+      returnLabel: _returnLabel,
     );
 
     await PatientDataService.saveSafeZone(zone);
@@ -107,7 +133,9 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
       ),
       body: SafeArea(
         top: false,
-        child: Column(
+        // Scrollable so the extra "return point" section fits on small screens.
+        child: SingleChildScrollView(
+         child: Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -123,7 +151,8 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                 onSubmitted: _searchAddress,
               ),
             ),
-            Expanded(
+            SizedBox(
+              height: 300,
               child: FlutterMap(
                 mapController: _mapController,
                 options: MapOptions(
@@ -154,6 +183,14 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                       child: const Icon(Icons.location_on_rounded,
                           color: AppColors.caregiver, size: 40),
                     ),
+                    if (_returnLat != null && _returnLng != null)
+                      Marker(
+                        point: ll.LatLng(_returnLat!, _returnLng!),
+                        width: 44,
+                        height: 44,
+                        child: const Icon(Icons.flag_rounded,
+                            color: Colors.green, size: 36),
+                      ),
                   ]),
                 ],
               ),
@@ -179,13 +216,28 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
                   ),
                   Slider(
                     value: _radius,
-                    min: 50,
-                    max: 500,
-                    divisions: 45,
+                    min: 30,
+                    max: 200,
+                    divisions: 17,
                     label: '${_radius.round()} m',
                     onChanged: (v) => setState(() => _radius = v),
                   ),
                   const SizedBox(height: 8),
+                  // Fixed spot inside the zone the patient is guided back to.
+                  ReturnPointField(
+                    zoneLat: _center.latitude,
+                    zoneLng: _center.longitude,
+                    zoneRadius: _radius,
+                    initialLat: _returnLat,
+                    initialLng: _returnLng,
+                    initialLabel: _returnLabel,
+                    onChanged: (lat, lng, label, valid) => setState(() {
+                      _returnLat = lat;
+                      _returnLng = lng;
+                      _returnLabel = label;
+                    }),
+                  ),
+                  const SizedBox(height: 16),
                   BigPrimaryButton(
                     label: _saving ? l10n.saving : l10n.saveSafeZone,
                     icon: Icons.check_rounded,
@@ -196,6 +248,7 @@ class _CaregiverSetSafeZonePageState extends State<CaregiverSetSafeZonePage> {
               ),
             ),
           ],
+         ),
         ),
       ),
     );

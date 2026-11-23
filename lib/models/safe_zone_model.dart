@@ -19,6 +19,17 @@ class SafeZoneModel {
   @HiveField(6)
   final DateTime createdAt;
 
+  // --- Return point (new) -------------------------------------------------
+  // A fixed spot INSIDE the zone (e.g. "Front door") that the patient is
+  // guided back to. Nullable so zones saved before this feature still load;
+  // when not set, guidance falls back to the zone center.
+  @HiveField(7)
+  final double? returnLat;
+  @HiveField(8)
+  final double? returnLng;
+  @HiveField(9)
+  final String? returnLabel;
+
   SafeZoneModel({
     required this.id,
     required this.patientId,
@@ -27,7 +38,20 @@ class SafeZoneModel {
     required this.longitude,
     required this.radiusMeters,
     required this.createdAt,
+    this.returnLat,
+    this.returnLng,
+    this.returnLabel,
   });
+
+  bool get hasReturnPoint => returnLat != null && returnLng != null;
+
+  /// Where guidance points to.
+  double get targetLat => returnLat ?? latitude;
+  double get targetLng => returnLng ?? longitude;
+  String get targetLabel {
+    final l = returnLabel?.trim();
+    return (l != null && l.isNotEmpty) ? l : name;
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -38,6 +62,9 @@ class SafeZoneModel {
       'longitude': longitude,
       'radiusMeters': radiusMeters,
       'createdAt': createdAt.toIso8601String(),
+      'returnLat': returnLat,
+      'returnLng': returnLng,
+      'returnLabel': returnLabel,
     };
   }
 
@@ -50,6 +77,9 @@ class SafeZoneModel {
       longitude: (map['longitude'] as num).toDouble(),
       radiusMeters: (map['radiusMeters'] as num).toDouble(),
       createdAt: DateTime.parse(map['createdAt'] as String),
+      returnLat: (map['returnLat'] as num?)?.toDouble(),
+      returnLng: (map['returnLng'] as num?)?.toDouble(),
+      returnLabel: map['returnLabel'] as String?,
     );
   }
 
@@ -58,6 +88,10 @@ class SafeZoneModel {
     double? latitude,
     double? longitude,
     double? radiusMeters,
+    double? returnLat,
+    double? returnLng,
+    String? returnLabel,
+    bool clearReturnPoint = false,
   }) {
     return SafeZoneModel(
       id: id,
@@ -67,6 +101,9 @@ class SafeZoneModel {
       longitude: longitude ?? this.longitude,
       radiusMeters: radiusMeters ?? this.radiusMeters,
       createdAt: createdAt,
+      returnLat: clearReturnPoint ? null : (returnLat ?? this.returnLat),
+      returnLng: clearReturnPoint ? null : (returnLng ?? this.returnLng),
+      returnLabel: clearReturnPoint ? null : (returnLabel ?? this.returnLabel),
     );
   }
 }
