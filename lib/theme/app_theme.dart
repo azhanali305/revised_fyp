@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color background = Color(0xFFF6F8FA);
+  static const Color background = Color.fromARGB(255, 135, 206, 235);
   static const Color surface = Color(0xFFFFFFFF);
 
 
@@ -77,7 +77,7 @@ class AppTheme {
             ),
             bodyMedium: const TextStyle(
               fontSize: 16,
-              color: AppColors.textSecondary,
+              color: Color.fromARGB(255, 0, 0, 0),
               height: 1.4,
             ),
           ),

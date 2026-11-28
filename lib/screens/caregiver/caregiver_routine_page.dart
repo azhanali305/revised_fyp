@@ -75,12 +75,20 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
     if (result == true) _load();
   }
 
+  Future<void> _editTask(RoutineTaskModel task) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CaregiverAddRoutinePage(task: task)),
+    );
+    if (result == true) _load();
+  }
+
   Future<void> _deleteTask(int index) async {
     if (_patientId == null) return;
     final task = tasks[index];
     await RoutineNotificationService.cancel(task);
     await PatientDataService.deleteRoutineTask(_patientId!, task.id);
-    setState(() => tasks.removeAt(index));
+    if (mounted) setState(() => tasks.removeAt(index));
   }
 
   @override
@@ -146,6 +154,10 @@ class _CaregiverRoutinePageState extends State<CaregiverRoutinePage> {
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit_rounded, color: AppColors.textSecondary),
+                          onPressed: () => _editTask(t),
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),

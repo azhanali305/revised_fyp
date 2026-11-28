@@ -332,6 +332,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCalmingItem => 'Add Calming Item';
 
   @override
+  String get editCalmingItem => 'Edit Calming Item';
+
+  @override
+  String get editMemory => 'Edit Memory';
+
+  @override
+  String get editRoutineTask => 'Edit Routine Task';
+
+  @override
   String get breatheIn => 'Breathe In';
 
   @override

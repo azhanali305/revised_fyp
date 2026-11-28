@@ -86,6 +86,8 @@ dependencies:
   flutter_compass: ^0.8.1   # device heading, works with no network
   wakelock_plus: ^1.2.10    # keeps the screen on while guiding
 
+  google_sign_in: ^7.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

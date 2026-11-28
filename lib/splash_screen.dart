@@ -59,6 +59,7 @@ class _SplashScreenState extends State<SplashScreen> {
             const Text(
               "Calm Mind",
               style: TextStyle(
+                color: Colors.black,
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
               ),
@@ -68,12 +69,17 @@ class _SplashScreenState extends State<SplashScreen> {
 
             const Text(
               "Assitive App for the Caregivers",
+              style: TextStyle(
+                color: Colors.black
+              ),
               textAlign: TextAlign.center,
             ),
 
             const SizedBox(height: 40),
 
-            const CircularProgressIndicator(),
+            const CircularProgressIndicator(
+              color: Colors.black,
+            ),
           ],
         ),
       ),

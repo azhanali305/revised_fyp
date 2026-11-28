@@ -30,7 +30,10 @@ String _categoryLabel(AppLocalizations l10n, String category) {
 }
 
 class CaregiverAddRoutinePage extends StatefulWidget {
-  const CaregiverAddRoutinePage({super.key});
+  /// Pass null to add a new task, or an existing task to edit it.
+  final RoutineTaskModel? task;
+
+  const CaregiverAddRoutinePage({super.key, this.task});
 
   @override
   State<CaregiverAddRoutinePage> createState() => _CaregiverAddRoutinePageState();
@@ -52,6 +55,26 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
   bool _isSaving = false;
   final titleController = TextEditingController();
 
+  bool get isEditing => widget.task != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingTask();
+  }
+
+  /// Fills the form with the saved values when editing.
+  void _loadExistingTask() {
+    final task = widget.task;
+    if (task == null) return;
+
+    titleController.text = task.title;
+    selectedCategory = task.category;
+    selectedTime = TimeOfDay(hour: task.hour, minute: task.minute);
+    repeatDaily = task.repeatDaily;
+    notifyEnabled = task.notifyEnabled;
+  }
+
   @override
   void dispose() {
     titleController.dispose();
@@ -60,7 +83,7 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: selectedTime);
-    if (picked != null) setState(() => selectedTime = picked);
+    if (picked != null && mounted) setState(() => selectedTime = picked);
   }
 
   Future<void> _saveTask() async {
@@ -74,13 +97,16 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
     setState(() => _isSaving = true);
 
     try {
-      final patientId = await PatientLookupService.getCurrentPatientId();
+      final existing = widget.task;
+      final patientId = existing?.patientId ??
+          await PatientLookupService.getCurrentPatientId();
       if (patientId == null) {
         throw Exception('No patient found for this caregiver yet.');
       }
 
       final task = RoutineTaskModel(
-        id: PatientDataService.newId(),
+        // Keep the same id and creation date when editing.
+        id: existing?.id ?? PatientDataService.newId(),
         patientId: patientId,
         title: titleController.text.trim(),
         category: selectedCategory,
@@ -88,11 +114,20 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
         minute: selectedTime.minute,
         repeatDaily: repeatDaily,
         notifyEnabled: notifyEnabled,
-        createdAt: DateTime.now(),
+        createdAt: existing?.createdAt ?? DateTime.now(),
       );
 
-      await PatientDataService.addRoutineTask(task);
-      await RoutineNotificationService.schedule(task);
+      if (isEditing) {
+        await PatientDataService.updateRoutineTask(task);
+        // Remove the old reminder so the old time no longer alerts.
+        await RoutineNotificationService.cancel(widget.task!);
+      } else {
+        await PatientDataService.addRoutineTask(task);
+      }
+
+      if (task.notifyEnabled) {
+        await RoutineNotificationService.schedule(task);
+      }
 
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -110,7 +145,9 @@ class _CaregiverAddRoutinePageState extends State<CaregiverAddRoutinePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: SimpleTopBar(title: l10n.addRoutineTask),
+      appBar: SimpleTopBar(
+        title: isEditing ? l10n.editRoutineTask : l10n.addRoutineTask,
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(

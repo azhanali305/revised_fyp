@@ -48,11 +48,11 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
   Timer? _dashboardTimer;
 
   final _tiles = [
-    _Tile(Icons.photo_album_rounded, (l) => l.myMemories, AppColors.primary, AppColors.primaryLight, () => const PatientMemoryPage()),
-    _Tile(Icons.self_improvement_rounded, (l) => l.calmDown, AppColors.success, AppColors.successLight, () => const PatientCalmingPage()),
-    _Tile(Icons.checklist_rounded, (l) => l.myRoutine, AppColors.accent, AppColors.accentLight, () => const PatientRoutinePage()),
-    _Tile(Icons.location_on_rounded, (l) => l.whereAmI, AppColors.caregiver, AppColors.caregiverLight, () => const WhereAmIPage()),
-    _Tile(Icons.face_retouching_natural_rounded, (l) => l.who, AppColors.danger, AppColors.dangerLight, () => const FaceScanPage()),
+    _Tile(Icons.photo_outlined, (l) => l.myMemories, AppColors.primary, AppColors.primaryLight, () => const PatientMemoryPage()),
+    _Tile(Icons.spa_outlined, (l) => l.calmDown, AppColors.success, AppColors.successLight, () => const PatientCalmingPage()),
+    _Tile(Icons.event_note_outlined, (l) => l.myRoutine, AppColors.accent, AppColors.accentLight, () => const PatientRoutinePage()),
+    _Tile(Icons.location_on_outlined, (l) => l.whereAmI, AppColors.caregiver, AppColors.caregiverLight, () => const WhereAmIPage()),
+    _Tile(Icons.face_outlined, (l) => l.who, AppColors.danger, AppColors.dangerLight, () => const FaceScanPage()),
   ];
 
   @override
@@ -152,6 +152,19 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
       return l10n.goodEvening;
     }
     return l10n.goodNight;
+  }
+
+  Icon _timeIcon(int hour){
+    if (hour >= 5 && hour < 12) {
+      return Icon(Icons.wb_twilight, color: Colors.amber, size: 30,);
+    }
+    if (hour >= 12 && hour < 17) {
+      return Icon(Icons.wb_sunny , color: Colors.orange,size: 30,);
+    }
+    if (hour >= 17 && hour < 21) {
+      return Icon(Icons.nights_stay , color: Colors.deepPurple,size: 30,);
+    }
+    return Icon(Icons.bedtime , color: Colors.indigo, size: 30,);
   }
 
   String _formattedDate(AppLocalizations l10n, DateTime date) {
@@ -320,11 +333,10 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
                         width: 64,
                         height: 64,
                         decoration: const BoxDecoration(
-                          color: AppColors.accentLight,
+                          color: Color.fromARGB(255, 255, 255, 255),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.wb_sunny_rounded,
-                            color: AppColors.accent, size: 30),
+                        child: _timeIcon(now.hour),
                       ),
                       const SizedBox(width: 16),
                       Expanded(

@@ -51,6 +51,14 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
     if (result == true) _load();
   }
 
+  Future<void> _editMemory(MemoryModel memory) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CaregiverAddMemoryPage(memory: memory)),
+    );
+    if (result == true) _load();
+  }
+
   Future<void> _deleteMemory(int index) async {
     if (_patientId == null) return;
     final memory = memories[index];
@@ -172,7 +180,7 @@ class _CaregiverMemoryPageState extends State<CaregiverMemoryPage> {
                             ),
                             IconButton(
                               icon: const Icon(Icons.edit_rounded, color: AppColors.textSecondary),
-                              onPressed: () {},
+                              onPressed: () => _editMemory(m),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),

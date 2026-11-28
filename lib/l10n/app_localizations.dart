@@ -701,6 +701,24 @@ abstract class AppLocalizations {
   ///
   ///
   /// In en, this message translates to:
+  /// **'Edit Calming Item'**
+  String get editCalmingItem;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Memory'**
+  String get editMemory;
+
+  ///
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Routine Task'**
+  String get editRoutineTask;
+
+  ///
+  ///
+  /// In en, this message translates to:
   /// **'Breathe In'**
   String get breatheIn;
 

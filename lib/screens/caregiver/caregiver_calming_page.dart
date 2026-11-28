@@ -8,24 +8,17 @@ import '../../l10n/app_localizations.dart';
 import 'caregiver_add_calming_page.dart';
 
 const _typeStyles = {
-  'Music': (Icons.music_note_rounded, AppColors.caregiver, AppColors.caregiverLight),
-  'Sound': (Icons.waves_rounded, AppColors.primary, AppColors.primaryLight),
-  'Breathing Exercise': (Icons.air_rounded, AppColors.success, AppColors.successLight),
+  CalmingItemModel.typeAudio:
+      (Icons.music_note_rounded, AppColors.caregiver, AppColors.caregiverLight),
+  CalmingItemModel.typeVideo:
+      (Icons.videocam_rounded, AppColors.primary, AppColors.primaryLight),
 };
 
-// 'Music' / 'Sound' / 'Breathing Exercise' are the canonical (English)
-// values stored on CalmingItemModel.type — lookup keys, not display text.
+// The values stored on CalmingItemModel.type are lookup keys, not display text.
 String _typeLabel(AppLocalizations l10n, String type) {
-  switch (type) {
-    case 'Music':
-      return l10n.music;
-    case 'Sound':
-      return l10n.sound;
-    case 'Breathing Exercise':
-      return l10n.breathingExercise;
-    default:
-      return type;
-  }
+  if (type == CalmingItemModel.typeAudio) return l10n.audio;
+  if (type == CalmingItemModel.typeVideo) return l10n.video;
+  return type;
 }
 
 class CaregiverCalmingPage extends StatefulWidget {
@@ -64,11 +57,19 @@ class _CaregiverCalmingPageState extends State<CaregiverCalmingPage> {
     if (result == true) _load();
   }
 
+  Future<void> _editItem(CalmingItemModel item) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => CaregiverAddCalmingPage(item: item)),
+    );
+    if (result == true) _load();
+  }
+
   Future<void> _deleteItem(int index) async {
     if (_patientId == null) return;
     final item = items[index];
     await PatientDataService.deleteCalmingItem(_patientId!, item.id);
-    setState(() => items.removeAt(index));
+    if (mounted) setState(() => items.removeAt(index));
   }
 
   @override
@@ -103,7 +104,10 @@ class _CaregiverCalmingPageState extends State<CaregiverCalmingPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(item.title, style: Theme.of(context).textTheme.titleMedium),
+                              Text(item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium),
                               const SizedBox(height: 4),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -117,6 +121,10 @@ class _CaregiverCalmingPageState extends State<CaregiverCalmingPage> {
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.edit_rounded, color: AppColors.textSecondary),
+                          onPressed: () => _editItem(item),
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete_outline_rounded, color: AppColors.danger),

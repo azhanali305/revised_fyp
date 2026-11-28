@@ -8,7 +8,10 @@ import '../../services/patient_lookup_service.dart';
 import '../../l10n/app_localizations.dart';
 
 class CaregiverAddCalmingPage extends StatefulWidget {
-  const CaregiverAddCalmingPage({super.key});
+  /// Pass null to add a new item, or an existing item to edit it.
+  final CalmingItemModel? item;
+
+  const CaregiverAddCalmingPage({super.key, this.item});
 
   @override
   State<CaregiverAddCalmingPage> createState() => _CaregiverAddCalmingPageState();
@@ -23,8 +26,35 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
   String? filePath;
   bool get fileAdded => filePath != null;
   bool get _isVideo => selectedType == CalmingItemModel.typeVideo;
+  bool get isEditing => widget.item != null;
   bool _isSaving = false;
+  bool _isPickingFile = false;
   final titleController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExistingItem();
+  }
+
+  /// Fills the form with the saved values when editing.
+  void _loadExistingItem() {
+    final item = widget.item;
+    if (item == null) return;
+
+    titleController.text = item.title;
+    selectedType = item.type;
+    filePath = _originalPath;
+  }
+
+  /// The saved file of the item being edited (null when adding).
+  String? get _originalPath {
+    final item = widget.item;
+    if (item == null) return null;
+    return item.type == CalmingItemModel.typeVideo
+        ? item.videoPath
+        : item.audioPath;
+  }
 
   @override
   void dispose() {
@@ -39,34 +69,55 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  void _selectType(String type) {
+    if (selectedType == type) return;
+    setState(() {
+      selectedType = type;
+      // A file picked for the other type is not valid here. When switching
+      // back to the item's original type, restore its saved file.
+      filePath = widget.item?.type == type ? _originalPath : null;
+    });
+  }
+
   Future<void> _pickFile() async {
+    if (_isPickingFile || _isSaving) return;
     final l10n = AppLocalizations.of(context)!;
-    final allowed = _isVideo
+    final isVideo = _isVideo;
+    final allowed = isVideo
         ? CalmingItemModel.videoExtensions
         : CalmingItemModel.audioExtensions;
 
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: allowed,
-    );
-    final picked = result?.files.single;
-    final path = picked?.path;
-    if (picked == null || path == null) return;
+    // Blocks saving and type changes until the file has been copied.
+    setState(() => _isPickingFile = true);
 
-    // Some pickers ignore allowedExtensions, so check again ourselves and
-    // refuse to upload anything that doesn't match the chosen type.
-    final ext = (picked.extension ?? path.split('.').last).toLowerCase();
-    if (!allowed.contains(ext)) {
-      if (mounted) {
-        _showError(_isVideo ? l10n.invalidVideoFile : l10n.invalidAudioFile);
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: allowed,
+      );
+      final picked = result?.files.single;
+      final path = picked?.path;
+      if (picked == null || path == null) return;
+
+      // Some pickers ignore allowedExtensions, so check again ourselves and
+      // refuse to upload anything that doesn't match the chosen type.
+      final ext = (picked.extension ?? path.split('.').last).toLowerCase();
+      if (!allowed.contains(ext)) {
+        if (mounted) {
+          _showError(isVideo ? l10n.invalidVideoFile : l10n.invalidAudioFile);
+        }
+        return;
       }
-      return;
-    }
 
-    final saved = await PatientDataService.persistFile(
-        path, _isVideo ? 'calming_video' : 'calming_audio');
-    if (!mounted) return;
-    setState(() => filePath = saved);
+      final saved = await PatientDataService.persistFile(
+          path, isVideo ? 'calming_video' : 'calming_audio');
+      if (!mounted) return;
+      setState(() => filePath = saved);
+    } catch (e) {
+      if (mounted) _showError(l10n.couldSaveItem(e.toString()));
+    } finally {
+      if (mounted) setState(() => _isPickingFile = false);
+    }
   }
 
   Future<void> _saveItem() async {
@@ -83,23 +134,36 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
     setState(() => _isSaving = true);
 
     try {
-      final patientId = await PatientLookupService.getCurrentPatientId();
+      final existing = widget.item;
+      final patientId = existing?.patientId ??
+          await PatientLookupService.getCurrentPatientId();
       if (patientId == null) {
         throw Exception('No patient found for this caregiver yet.');
       }
 
+      // A built-in asset stays an asset unless its file is replaced.
+      final isAsset = existing != null &&
+          existing.isAsset &&
+          existing.type == selectedType &&
+          _originalPath == filePath;
+
       final item = CalmingItemModel(
-        id: PatientDataService.newId(),
+        // Keep the same id and creation date when editing.
+        id: existing?.id ?? PatientDataService.newId(),
         patientId: patientId,
         title: titleController.text.trim(),
         type: selectedType,
         audioPath: _isVideo ? null : filePath,
         videoPath: _isVideo ? filePath : null,
-        isAsset: false,
-        createdAt: DateTime.now(),
+        isAsset: isAsset,
+        createdAt: existing?.createdAt ?? DateTime.now(),
       );
 
-      await PatientDataService.addCalmingItem(item);
+      if (isEditing) {
+        await PatientDataService.updateCalmingItem(item);
+      } else {
+        await PatientDataService.addCalmingItem(item);
+      }
 
       if (!mounted) return;
       Navigator.pop(context, true);
@@ -115,8 +179,11 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final isBusy = _isSaving || _isPickingFile;
     return Scaffold(
-      appBar: SimpleTopBar(title: l10n.addCalmingItem),
+      appBar: SimpleTopBar(
+        title: isEditing ? l10n.editCalmingItem : l10n.addCalmingItem,
+      ),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -135,13 +202,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                     label: Text(_typeLabel(l10n, t.$1)),
                     avatar: Icon(t.$2, size: 18, color: selected ? Colors.white : AppColors.primary),
                     selected: selected,
-                    onSelected: (_) => setState(() {
-                      if (selectedType != t.$1) {
-                        selectedType = t.$1;
-                        // A file picked for the other type is not valid here.
-                        filePath = null;
-                      }
-                    }),
+                    onSelected: isBusy ? null : (_) => _selectType(t.$1),
                     selectedColor: AppColors.primary,
                     backgroundColor: AppColors.primaryLight,
                     labelStyle: TextStyle(
@@ -171,7 +232,8 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
               GestureDetector(
                 onTap: _pickFile,
                 child: Container(
-                  height: 110,
+                  constraints: const BoxConstraints(minHeight: 110),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     color: AppColors.successLight,
                     borderRadius: BorderRadius.circular(AppRadius.card),
@@ -180,15 +242,23 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        fileAdded ? Icons.check_circle_rounded : Icons.upload_file_rounded,
-                        color: AppColors.success,
-                        size: 32,
-                      ),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text(
+                      if (_isPickingFile)
+                        const SizedBox(
+                          width: 28,
+                          height: 28,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: AppColors.success,
+                          ),
+                        )
+                      else ...[
+                        Icon(
+                          fileAdded ? Icons.check_circle_rounded : Icons.upload_file_rounded,
+                          color: AppColors.success,
+                          size: 32,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
                           fileAdded
                               ? (_isVideo ? l10n.videoFileAdded : l10n.audioFileAdded)
                               : (_isVideo ? l10n.tapUploadVideoFile : l10n.tapUploadAudioFile),
@@ -196,7 +266,18 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                           maxLines: 2,
                           style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.success),
                         ),
-                      ),
+                        if (fileAdded) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            l10n.change,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.success,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ],
+                      ],
                     ],
                   ),
                 ),
@@ -207,7 +288,7 @@ class _CaregiverAddCalmingPageState extends State<CaregiverAddCalmingPage> {
                 label: _isSaving ? l10n.saving : l10n.saveItem,
                 icon: Icons.check_rounded,
                 color: AppColors.success,
-                onTap: _isSaving ? () {} : _saveItem,
+                onTap: isBusy ? () {} : _saveItem,
               ),
             ],
           ),

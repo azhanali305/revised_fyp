@@ -110,6 +110,17 @@ class PatientDataService {
     await _memoriesBox.put(memory.patientId, list);
   }
 
+  static Future<void> updateMemory(MemoryModel memory) async {
+    final list = getMemories(memory.patientId);
+    final index = list.indexWhere((m) => m.id == memory.id);
+    if (index == -1) {
+      list.add(memory);
+    } else {
+      list[index] = memory;
+    }
+    await _memoriesBox.put(memory.patientId, list);
+  }
+
   static Future<void> deleteMemory(String patientId, String memoryId) async {
     final list = getMemories(patientId)..removeWhere((m) => m.id == memoryId);
     await _memoriesBox.put(patientId, list);
@@ -124,6 +135,17 @@ class PatientDataService {
 
   static Future<void> addCalmingItem(CalmingItemModel item) async {
     final list = getCalmingItems(item.patientId)..add(item);
+    await _calmingBox.put(item.patientId, list);
+  }
+
+  static Future<void> updateCalmingItem(CalmingItemModel item) async {
+    final list = getCalmingItems(item.patientId);
+    final index = list.indexWhere((c) => c.id == item.id);
+    if (index == -1) {
+      list.add(item);
+    } else {
+      list[index] = item;
+    }
     await _calmingBox.put(item.patientId, list);
   }
 
@@ -144,6 +166,18 @@ class PatientDataService {
 
   static Future<void> addRoutineTask(RoutineTaskModel task) async {
     final list = getRoutineTasks(task.patientId)..add(task);
+    await _routineBox.put(task.patientId, list);
+  }
+
+  static Future<void> updateRoutineTask(RoutineTaskModel task) async {
+    final list = getRoutineTasks(task.patientId);
+    final index = list.indexWhere((t) => t.id == task.id);
+    if (index == -1) {
+      list.add(task);
+    } else {
+      // Editing a task must not reset whether it has been completed.
+      list[index] = task.copyWith(done: list[index].done);
+    }
     await _routineBox.put(task.patientId, list);
   }
 

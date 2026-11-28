@@ -209,10 +209,12 @@ class _SafeZoneGuidanceScreenState extends State<SafeZoneGuidanceScreen> {
                   ),
                 ),
               ),
-              Padding(
+              Positioned.fill(
+                child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text(
                       _arrived
@@ -263,6 +265,7 @@ class _SafeZoneGuidanceScreenState extends State<SafeZoneGuidanceScreen> {
                       style: const TextStyle(color: Colors.white, fontSize: 24),
                     ),
                   ],
+                ),
                 ),
               ),
             ],

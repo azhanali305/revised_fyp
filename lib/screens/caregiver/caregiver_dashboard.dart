@@ -260,6 +260,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                           l10n.caringFor(patientName),
                           maxLines: 2,
                           style: Theme.of(context).textTheme.bodyMedium,
+                          
                         ),
                       ],
                     ),
@@ -275,7 +276,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                     child: _StatCard(
                       label: l10n.memories,
                       value: '$_memoriesCount',
-                      icon: Icons.photo_album_rounded,
+                      icon: Icons.photo_outlined,
                       color: AppColors.primary,
                       background: AppColors.primaryLight,
                     ),
@@ -285,7 +286,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                     child: _StatCard(
                       label: l10n.todaysTasks,
                       value: '$_tasksCount',
-                      icon: Icons.checklist_rounded,
+                      icon: Icons.event_note_outlined,
                       color: AppColors.accent,
                       background: AppColors.accentLight,
                     ),
@@ -299,7 +300,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                     child: _StatCard(
                       label: l10n.calmingItems,
                       value: '$_calmingCount',
-                      icon: Icons.self_improvement_rounded,
+                      icon: Icons.spa_outlined,
                       color: AppColors.success,
                       background: AppColors.successLight,
                     ),
@@ -319,7 +320,7 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
 
               const SizedBox(height: 28),
               Text(l10n.manage,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.black)),
               const SizedBox(height: 16),
 
               GridView.count(
@@ -342,21 +343,21 @@ class _CaregiverDashboardState extends State<CaregiverDashboard> {
                     },
                   ),
                   BigActionTile(
-                    icon: Icons.photo_album_rounded,
+                    icon: Icons.photo_outlined,
                     label: l10n.memoryPage,
                     color: AppColors.primary,
                     background: AppColors.primaryLight,
                     onTap: () => _openManagePage(const CaregiverMemoryPage()),
                   ),
                   BigActionTile(
-                    icon: Icons.self_improvement_rounded,
+                    icon: Icons.spa_outlined,
                     label: l10n.calmingPage,
                     color: AppColors.success,
                     background: AppColors.successLight,
                     onTap: () => _openManagePage(const CaregiverCalmingPage()),
                   ),
                   BigActionTile(
-                    icon: Icons.checklist_rounded,
+                    icon: Icons.event_note_outlined,
                     label: l10n.routinePage,
                     color: AppColors.accent,
                     background: AppColors.accentLight,

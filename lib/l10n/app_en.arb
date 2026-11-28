@@ -449,6 +449,18 @@
   "@addCalmingItem": {
     "description": ""
   },
+    "editCalmingItem": "Edit Calming Item",
+  "@editCalmingItem": {
+    "description": ""
+  },
+  "editMemory": "Edit Memory",
+  "@editMemory": {
+    "description": ""
+  },
+  "editRoutineTask": "Edit Routine Task",
+  "@editRoutineTask": {
+    "description": ""
+  },
   "breatheIn": "Breathe In",
   "@breatheIn": {
     "description": ""

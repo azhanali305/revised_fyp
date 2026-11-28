@@ -333,6 +333,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get addCalmingItem => 'آرام دہ چیز شامل کریں';
 
   @override
+  String get editCalmingItem => 'آرام دہ چیز میں ترمیم کریں';
+
+  @override
+  String get editMemory => 'یاد میں ترمیم کریں';
+
+  @override
+  String get editRoutineTask => 'روٹین ٹاسک میں ترمیم کریں';
+
+  @override
   String get breatheIn => 'سانس اندر لیں';
 
   @override
