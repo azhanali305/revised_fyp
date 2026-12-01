@@ -180,9 +180,9 @@ class _SignInScreenState extends State<SignInScreen> {
 
                 TextButton(onPressed: _isSubmitting ? null : _resetPassword,
                     child: const BilingualLine('Forgot password?', 'پاس ورڈ بھول گئے؟')),
-                OutlinedButton(onPressed: _isSubmitting ? null : () => _handleSignIn(google: true),
-                    child: const BilingualLine('Continue with Google', 'گوگل کے ساتھ جاری رکھیں')),
-                const SizedBox(height: 20),
+                // OutlinedButton(onPressed: _isSubmitting ? null : () => _handleSignIn(google: true),
+                //     child: const BilingualLine('Continue with Google', 'گوگل کے ساتھ جاری رکھیں')),
+                // const SizedBox(height: 20),
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(

@@ -1,12 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
+// import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:fyp_revised/models/caregiver_model.dart';
 
 class AuthService {
-  final _auth = FirebaseAuth.instance;
-  static Future<void>? _googleInitialization;
+  final  FirebaseAuth _auth = FirebaseAuth.instance;
+  // static Future<void>? _googleInitialization;
 
   Future<UserCredential> signUp({
     required String email,
@@ -23,31 +23,67 @@ class AuthService {
     return _ensureProfile(result);
   }
 
-  Future<UserCredential?> signInWithGoogle() async {
-    if (kIsWeb) {
-      try {
-        return await _ensureProfile(await _auth.signInWithPopup(GoogleAuthProvider()));
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'popup-closed-by-user') return null;
-        rethrow;
-      }
-    }
-    final google = GoogleSignIn.instance;
-    try {
-      await (_googleInitialization ??= google.initialize());
-    } catch (_) {
-      _googleInitialization = null;
-      rethrow;
-    }
-    try {
-      final account = await google.authenticate();
-      final credential = GoogleAuthProvider.credential(idToken: account.authentication.idToken);
-      return await _ensureProfile(await _auth.signInWithCredential(credential));
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) return null;
-      rethrow;
-    }
-  }
+// Future<UserCredential?> signWithGoogle() async {
+//   final google = GoogleSignIn.instance;
+
+//   try {
+//     debugPrint('Initializing Google Sign-In...');
+
+//     await (_googleInitialization ??= google.initialize(
+//       serverClientId:
+//           '556486230879-2vri5ps6890mg5n1dqcngneqbq3eok1s.apps.googleusercontent.com',
+//     ));
+
+//     debugPrint('Google Sign-In initialized.');
+
+//     final GoogleSignInAccount gUser = await google.authenticate();
+
+//     debugPrint('Google account authenticated: ${gUser.email}');
+
+//     final GoogleSignInAuthentication gAuth = gUser.authentication;
+
+//     debugPrint('ID Token available: ${gAuth.idToken != null}');
+
+//     final credential = GoogleAuthProvider.credential(
+//       idToken: gAuth.idToken,
+//     );
+
+//     debugPrint('Signing in with Firebase...');
+
+//     final result = await _auth.signInWithCredential(credential);
+
+//     debugPrint('Firebase authentication successful.');
+
+//     return await _ensureProfile(result);
+//   } on GoogleSignInException catch (e) {
+//     debugPrint('Google Sign-In Exception: $e');
+
+//     if (e.code == GoogleSignInExceptionCode.canceled) {
+//       return null;
+//     }
+
+//     rethrow;
+//   } catch (e, stackTrace) {
+//     debugPrint('Authentication Error: $e');
+//     debugPrint('$stackTrace');
+//     rethrow;
+//   }
+// }
+
+signInWithGoogle() async {
+
+  final GoogleSignInAccount? gUser = await GoogleSignIn().signIn();
+
+  if(gUser == null) return;
+  final GoogleSignInAuthentication gAuth = await gUser.authentication;
+
+  final credential = GoogleAuthProvider.credential(
+    accessToken: gAuth.accessToken,
+    idToken: gAuth.idToken,
+  );
+
+  return await _auth.signInWithCredential(credential);
+} 
 
   Future<UserCredential> _ensureProfile(UserCredential result, {String? name}) async {
     final user = result.user!;

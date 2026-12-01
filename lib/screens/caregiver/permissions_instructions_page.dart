@@ -222,13 +222,13 @@ class _PermissionsInstructionsPageState
               ),
             ),
             const SizedBox(height: 14),
-            BigPrimaryButton(
-              label: _t('Allow location & notifications', 'لوکیشن اور نوٹیفکیشن کی اجازت دیں'),
-              icon: Icons.verified_user_rounded,
-              color: AppColors.caregiver,
-              onTap: _requestPermissions,
-            ),
-            const SizedBox(height: 10),
+            // BigPrimaryButton(
+            //   label: _t('Allow location & notifications', 'لوکیشن اور نوٹیفکیشن کی اجازت دیں'),
+            //   icon: Icons.verified_user_rounded,
+            //   color: AppColors.caregiver,
+            //   onTap: _requestPermissions,
+            // ),
+            // const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: () => Geolocator.openAppSettings(),
               icon: const Icon(Icons.settings_rounded),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fyp_revised/screens/caregiver/caregiver_registration_page.dart';
 import 'package:fyp_revised/screens/patient/patient_dashboard.dart';
 import 'package:fyp_revised/services/patient_data_service.dart';
+import 'package:fyp_revised/theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -42,6 +43,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
+        color: AppColors.splashBackground,
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         child: Column(

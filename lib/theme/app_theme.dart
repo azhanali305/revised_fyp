@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color background = Color.fromARGB(255, 135, 206, 235);
+  static const Color background = Color.fromARGB(255, 250, 250, 250);
+  static const Color splashBackground = Color.fromARGB(255, 135, 206, 235);
+
   static const Color surface = Color(0xFFFFFFFF);
 
 

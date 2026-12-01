@@ -237,7 +237,7 @@ class _CaregiverRegistrationPageState
 
                 const SizedBox(height: 16),
 
-                OutlinedButton(onPressed: _isSubmitting ? null : () => _handleRegister(google: true), child: Text(Localizations.localeOf(context).languageCode == "ur" ? "گوگل کے ساتھ جاری رکھیں" : "Continue with Google")),
+                // OutlinedButton(onPressed: _isSubmitting ? null : () => _handleRegister(google: true), child: Text(Localizations.localeOf(context).languageCode == "ur" ? "گوگل کے ساتھ جاری رکھیں" : "Continue with Google")),
                 TextButton(
                   onPressed: _isSubmitting
                       ? null

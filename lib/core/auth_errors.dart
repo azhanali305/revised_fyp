@@ -24,7 +24,6 @@ class AuthErrors {
   static String text(BuildContext context, String en, String ur) =>
       Localizations.localeOf(context).languageCode == 'ur' ? ur : en;
 
-  // ---------------- Field validation ----------------
 
   static String? validateEmail(BuildContext context, String? value) {
     final email = value?.trim() ?? '';
@@ -61,7 +60,6 @@ class AuthErrors {
     return null;
   }
 
-  // ---------------- Server errors ----------------
 
   /// Returns a friendly message, or null if the user simply cancelled.
   static String? message(BuildContext context, Object error) {
