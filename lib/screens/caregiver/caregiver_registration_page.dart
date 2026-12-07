@@ -51,15 +51,32 @@ class _CaregiverRegistrationPageState
       if (google) {
         final result = await authService.signInWithGoogle();
         if (result == null || !mounted) return;
-        if (!await VerifyEmailPage.check(context, result.user!)) return;
+        final user = result.user!;
+        if (!await VerifyEmailPage.check(context, user)) return;
         if (!mounted) return;
-        if (result.additionalUserInfo?.isNewUser != true) {
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const CaregiverDashboard()));
+
+        // Decide by whether a caregiver profile exists, not by isNewUser.
+        final alreadyRegistered =
+            await authService.caregiverProfileExists(user.uid);
+        if (!mounted) return;
+
+        if (alreadyRegistered) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const CaregiverDashboard()),
+          );
           return;
         }
+
+        // First time: create the profile (name comes from the Google
+        // account), then fall through to the permissions page below.
+        await authService.ensureProfile(result);
+        if (!mounted) return;
       } else {
-        final result = await authService.signUp(email: _emailController.text.trim(),
-            password: _passwordController.text, name: _nameController.text.trim());
+        final result = await authService.signUp(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+            name: _nameController.text.trim());
         if (!mounted) return;
         if (!await VerifyEmailPage.check(context, result.user!)) return;
       }
@@ -104,7 +121,6 @@ class _CaregiverRegistrationPageState
             key: _formKey,
             child: Column(
               children: [
-
                 TextFormField(
                   controller: _nameController,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -191,8 +207,7 @@ class _CaregiverRegistrationPageState
                       ),
                       onPressed: () {
                         setState(() {
-                          _obscureConfirmPassword =
-                              !_obscureConfirmPassword;
+                          _obscureConfirmPassword = !_obscureConfirmPassword;
                         });
                       },
                     ),
@@ -237,13 +252,24 @@ class _CaregiverRegistrationPageState
 
                 const SizedBox(height: 16),
 
-                // OutlinedButton(onPressed: _isSubmitting ? null : () => _handleRegister(google: true), child: Text(Localizations.localeOf(context).languageCode == "ur" ? "گوگل کے ساتھ جاری رکھیں" : "Continue with Google")),
+                OutlinedButton(
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _handleRegister(google: true),
+                  child: Text(
+                    Localizations.localeOf(context).languageCode == "ur"
+                        ? "گوگل کے ساتھ جاری رکھیں"
+                        : "Continue with Google",
+                  ),
+                ),
+
                 TextButton(
                   onPressed: _isSubmitting
                       ? null
                       : () => Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (_) => const SignInScreen()),
+                            MaterialPageRoute(
+                                builder: (_) => const SignInScreen()),
                           ),
                   child: Text(
                     l10n.alreadyHaveAccountSign,

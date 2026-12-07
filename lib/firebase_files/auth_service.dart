@@ -1,98 +1,83 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:fyp_revised/models/caregiver_model.dart';
 
 class AuthService {
-  final  FirebaseAuth _auth = FirebaseAuth.instance;
-  // static Future<void>? _googleInitialization;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   Future<UserCredential> signUp({
     required String email,
     required String password,
     String? name,
   }) async {
-    final result = await _auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
-    if (name != null && name.isNotEmpty) await result.user!.updateDisplayName(name);
+    final result = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(), password: password);
+    if (name != null && name.isNotEmpty) {
+      await result.user!.updateDisplayName(name);
+    }
     return _ensureProfile(result, name: name);
   }
 
-  Future<UserCredential> signIn({required String email, required String password}) async {
-    final result = await _auth.signInWithEmailAndPassword(email: email.trim(), password: password);
+  Future<UserCredential> signIn({
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.signInWithEmailAndPassword(
+        email: email.trim(), password: password);
     return _ensureProfile(result);
   }
 
-// Future<UserCredential?> signWithGoogle() async {
-//   final google = GoogleSignIn.instance;
+  /// Signs in with Google. Does NOT create a caregiver profile; each screen
+  /// decides what to do (register creates it, sign in rejects if missing).
+  Future<UserCredential?> signInWithGoogle() async {
+    final GoogleSignInAccount? gUser = await GoogleSignIn().signIn();
+    if (gUser == null) return null;
 
-//   try {
-//     debugPrint('Initializing Google Sign-In...');
+    final GoogleSignInAuthentication gAuth = await gUser.authentication;
+    final credential = GoogleAuthProvider.credential(
+      accessToken: gAuth.accessToken,
+      idToken: gAuth.idToken,
+    );
+    return _auth.signInWithCredential(credential);
+  }
 
-//     await (_googleInitialization ??= google.initialize(
-//       serverClientId:
-//           '556486230879-2vri5ps6890mg5n1dqcngneqbq3eok1s.apps.googleusercontent.com',
-//     ));
+  Future<bool> caregiverProfileExists(String uid) async {
+    final doc = await FirebaseFirestore.instance
+        .collection('caregivers')
+        .doc(uid)
+        .get();
+    return doc.exists;
+  }
 
-//     debugPrint('Google Sign-In initialized.');
+  Future<UserCredential> ensureProfile(UserCredential result, {String? name}) =>
+      _ensureProfile(result, name: name);
 
-//     final GoogleSignInAccount gUser = await google.authenticate();
+  /// Used when someone tries to *sign in* with Google but has no caregiver
+  /// profile. Firebase Auth may already have created an auth user for them,
+  /// so remove it (only if it was just created) and sign out.
+  Future<void> discardGoogleSignIn(UserCredential result) async {
+    try {
+      if (result.additionalUserInfo?.isNewUser == true) {
+        await result.user?.delete();
+      }
+    } catch (_) {}
+    await signOut();
+  }
 
-//     debugPrint('Google account authenticated: ${gUser.email}');
-
-//     final GoogleSignInAuthentication gAuth = gUser.authentication;
-
-//     debugPrint('ID Token available: ${gAuth.idToken != null}');
-
-//     final credential = GoogleAuthProvider.credential(
-//       idToken: gAuth.idToken,
-//     );
-
-//     debugPrint('Signing in with Firebase...');
-
-//     final result = await _auth.signInWithCredential(credential);
-
-//     debugPrint('Firebase authentication successful.');
-
-//     return await _ensureProfile(result);
-//   } on GoogleSignInException catch (e) {
-//     debugPrint('Google Sign-In Exception: $e');
-
-//     if (e.code == GoogleSignInExceptionCode.canceled) {
-//       return null;
-//     }
-
-//     rethrow;
-//   } catch (e, stackTrace) {
-//     debugPrint('Authentication Error: $e');
-//     debugPrint('$stackTrace');
-//     rethrow;
-//   }
-// }
-
-signInWithGoogle() async {
-
-  final GoogleSignInAccount? gUser = await GoogleSignIn().signIn();
-
-  if(gUser == null) return;
-  final GoogleSignInAuthentication gAuth = await gUser.authentication;
-
-  final credential = GoogleAuthProvider.credential(
-    accessToken: gAuth.accessToken,
-    idToken: gAuth.idToken,
-  );
-
-  return await _auth.signInWithCredential(credential);
-} 
-
-  Future<UserCredential> _ensureProfile(UserCredential result, {String? name}) async {
+  Future<UserCredential> _ensureProfile(UserCredential result,
+      {String? name}) async {
     final user = result.user!;
-    final ref = FirebaseFirestore.instance.collection('caregivers').doc(user.uid);
+    final ref =
+        FirebaseFirestore.instance.collection('caregivers').doc(user.uid);
     await FirebaseFirestore.instance.runTransaction((transaction) async {
       if ((await transaction.get(ref)).exists) return;
       final email = user.email!;
-      final profile = CaregiverModel(uid: user.uid, email: email,
-          name: name ?? user.displayName ?? email.split('@').first);
+      final profile = CaregiverModel(
+        uid: user.uid,
+        email: email,
+        name: name ?? user.displayName ?? email.split('@').first,
+      );
       transaction.set(ref, profile.toMap());
     });
     return result;
@@ -106,5 +91,8 @@ signInWithGoogle() async {
     }
   }
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    await GoogleSignIn().signOut();
+    await _auth.signOut();
+  }
 }

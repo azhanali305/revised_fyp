@@ -70,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen> {
             const SizedBox(height: 10),
 
             const Text(
-              "Assitive App for the Caregivers",
+              "A Final Year Project (FYP) of an Assistive App for Caregivers",
               style: TextStyle(
                 color: Colors.black
               ),

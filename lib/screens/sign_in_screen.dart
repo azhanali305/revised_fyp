@@ -1,5 +1,4 @@
 import 'package:fyp_revised/screens/caregiver/verify_email_page.dart';
-import 'package:fyp_revised/screens/caregiver/permissions_instructions_page.dart';
 import "package:firebase_auth/firebase_auth.dart";
 import "package:flutter/material.dart";
 import "package:fyp_revised/firebase_files/auth_service.dart";
@@ -17,11 +16,9 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   final _signInFormKey = GlobalKey<FormState>();
 
-  final TextEditingController _emailController =
-      TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
-  final TextEditingController _passwordController =
-      TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   final AuthService authService = AuthService();
 
@@ -35,9 +32,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _handleSignIn({bool google = false}) async {
-    if (!google && !_signInFormKey.currentState!.validate()) {
-      return;
-    }
+    if (!google && !_signInFormKey.currentState!.validate()) return;
 
     FocusScope.of(context).unfocus();
     setState(() => _isSubmitting = true);
@@ -45,27 +40,40 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       final result = google
           ? await authService.signInWithGoogle()
-          : await authService.signIn(email: _emailController.text.trim(), password: _passwordController.text);
-      if (result == null) return;
+          : await authService.signIn(
+              email: _emailController.text.trim(),
+              password: _passwordController.text);
+      if (result == null || !mounted) return;
+
+      // Google sign-in must only work for already-registered caregivers.
+      if (google &&
+          !await authService.caregiverProfileExists(result.user!.uid)) {
+        await authService.discardGoogleSignIn(result);
+        if (mounted) {
+          AuthErrors.show(
+            context,
+            AuthErrors.text(
+              context,
+              'No account found for this Google account. Please register first.',
+              'اس گوگل اکاؤنٹ کے لیے کوئی اکاؤنٹ نہیں ملا۔ براہ کرم پہلے رجسٹر کریں۔',
+            ),
+          );
+        }
+        return;
+      }
       if (!mounted) return;
 
       if (!await VerifyEmailPage.check(context, result.user!)) return;
       if (!mounted) return;
+
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (pageContext) => result.additionalUserInfo?.isNewUser == true
-              ? PermissionsInstructionsPage(onContinue: () => Navigator.pushReplacement(
-                  pageContext, MaterialPageRoute(builder: (_) => const CaregiverDashboard())))
-              : const CaregiverDashboard(),
-        ),
+        MaterialPageRoute(builder: (_) => const CaregiverDashboard()),
       );
     } catch (e) {
       if (mounted) AuthErrors.showError(context, e);
     } finally {
-      if (mounted) {
-        setState(() => _isSubmitting = false);
-      }
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
@@ -120,9 +128,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
         // Back button
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back,
-          ),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -143,63 +149,55 @@ class _SignInScreenState extends State<SignInScreen> {
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (value) =>
                       AuthErrors.validateEmail(context, value),
-                  keyboardType:
-                      TextInputType.emailAddress,
-                  decoration:
-                      const InputDecoration(
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
                     label: BilingualLine('Email', 'ای میل'),
-                    hintText:
-                        'example@gmail.com',
+                    hintText: 'example@gmail.com',
                     errorMaxLines: 2,
-                    prefixIcon:
-                        Icon(Icons.email),
-                    border:
-                        OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.email),
+                    border: OutlineInputBorder(),
                   ),
                 ),
 
                 const SizedBox(height: 20),
 
                 TextFormField(
-                  controller:
-                      _passwordController,
+                  controller: _passwordController,
                   autovalidateMode: AutovalidateMode.onUserInteraction,
                   validator: (value) =>
                       AuthErrors.validatePassword(context, value),
                   obscureText: true,
-                  decoration:
-                      const InputDecoration(
+                  decoration: const InputDecoration(
                     label: BilingualLine("Password", "پاس ورڈ"),
                     errorMaxLines: 2,
-                    prefixIcon:
-                        Icon(Icons.lock),
-                    border:
-                        OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.lock),
+                    border: OutlineInputBorder(),
                   ),
                 ),
 
-                TextButton(onPressed: _isSubmitting ? null : _resetPassword,
-                    child: const BilingualLine('Forgot password?', 'پاس ورڈ بھول گئے؟')),
-                // OutlinedButton(onPressed: _isSubmitting ? null : () => _handleSignIn(google: true),
-                //     child: const BilingualLine('Continue with Google', 'گوگل کے ساتھ جاری رکھیں')),
-                // const SizedBox(height: 20),
+                TextButton(
+                  onPressed: _isSubmitting ? null : _resetPassword,
+                  child: const BilingualLine(
+                      'Forgot password?', 'پاس ورڈ بھول گئے؟'),
+                ),
+                OutlinedButton(
+                  onPressed:
+                      _isSubmitting ? null : () => _handleSignIn(google: true),
+                  child: const BilingualLine(
+                      'Continue with Google', 'گوگل کے ساتھ جاری رکھیں'),
+                ),
+                const SizedBox(height: 20),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 45,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 45),
                   child: SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : _handleSignIn,
+                      onPressed: _isSubmitting ? null : _handleSignIn,
                       child: _isSubmitting
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child:
-                                  CircularProgressIndicator(
+                              child: CircularProgressIndicator(
                                 strokeWidth: 2.5,
                               ),
                             )
