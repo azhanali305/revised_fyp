@@ -99,7 +99,7 @@ void _onServiceStart(ServiceInstance service) async {
   });
 
   final Map<String, bool> wasInside = {};
-  const exitBufferMeters = 5.0;
+  const exitBufferMeters = 10.0;
 
   StreamSubscription<Position>? sub;
   sub = Geolocator.getPositionStream(

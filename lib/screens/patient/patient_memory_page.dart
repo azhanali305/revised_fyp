@@ -5,6 +5,7 @@ import '../../models/memory_model.dart';
 import '../../services/patient_data_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'patient_memory_detail_page.dart';
+import 'dart:io';
 
 const _palette = [
   (AppColors.accent, AppColors.accentLight),
@@ -68,7 +69,20 @@ class _PatientMemoryPageState extends State<PatientMemoryPage> {
                     ),
                     child: Row(
                       children: [
-                        IconBadge(icon: Icons.image_rounded, color: colors.$1, background: colors.$2, size: 64),
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: colors.$2,
+                          backgroundImage: m.photoPath != null
+                              ? FileImage(File(m.photoPath!))
+                              : null,
+                          child: m.photoPath == null
+                              ? Icon(
+                                  Icons.image_rounded,
+                                  color: colors.$1,
+                                  size: 30,
+                                )
+                              : null,
+                        ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(

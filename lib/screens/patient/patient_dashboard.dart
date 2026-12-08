@@ -292,12 +292,12 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
   }
 
 
-  Future<void> _handleTripleTapCandidate() async {
+  Future<void> _handleQuintupleTapCandidate() async {
     _tapCount++;
     _tapTimer?.cancel();
     _tapTimer = Timer(const Duration(milliseconds: 700), () => _tapCount = 0);
 
-    if (_tapCount == 3) {
+    if (_tapCount == 5) {
       _tapCount = 0;
       await Navigator.push(context, MaterialPageRoute(builder: (_) => const SignInScreen()));
       await _refreshDashboard();
@@ -314,7 +314,7 @@ class _PatientDashboardState extends State<PatientDashboard> with WidgetsBinding
     // directly, kept for parity with the original fields.
 
     return GestureDetector(
-      onTap: _handleTripleTapCandidate,
+      onTap: _handleQuintupleTapCandidate,
       behavior: HitTestBehavior.translucent,
       child: Scaffold(
         body: SafeArea(
